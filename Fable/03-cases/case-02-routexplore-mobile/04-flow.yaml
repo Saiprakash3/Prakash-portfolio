@@ -1,0 +1,398 @@
+# RouteXplore mobile: user flows
+#
+# Confidence tags:
+#   EVIDENCE   verifiable in the Figma file, the repository, or a device capture
+#   INFERENCE  reasoned from documented behaviour, not directly observed
+#   ASSUMPTION unvalidated
+#
+# TESTIMONY does not appear in this file. There is no product owner separate from
+# me on this project and no user was interviewed, so there is nobody whose
+# statement could carry that tag. Its absence is the honest result, not an
+# oversight.
+#
+# Navigation edges quoted below are read from the design file itself:
+# 206 edges across 85 screens, extracted by Frontend/tools/figma-spec/graph.js.
+
+# ---------------------------------------------------------------------------
+# FLOW 1 (happy path): first run to a route saved for offline use
+# ---------------------------------------------------------------------------
+# This is the flow the product exists for. Someone hears about a waterfall,
+# wants to know whether the road in is passable, and needs that answer to still
+# be there when the signal drops at the trailhead.
+
+flow_1_discovery_to_offline:
+  entry: "Cold install. First launch, no account."
+
+  steps:
+    - id: splash
+      screen: "8.1 Splash"
+      action: "Waits"
+      feedback: "Brand mark and the one-line product claim"
+      decision: "None"
+      confidence: EVIDENCE   # graph.js: 8.1 -> 8.2, fade
+
+    - id: signup
+      screen: "8.2 Sign Up"
+      action: "Enters username, email, password"
+      feedback: "Field-level validation on blur, not on keystroke"
+      decision: "Has an account already?"
+      yes: signin
+      no: location_permission
+      errors:
+        - trigger: "Username already taken"
+          feedback: "Inline error under the field, from the server's error code"
+          recovery: "Field stays populated and focused; the user edits rather than retypes"
+        - trigger: "Password below the stated minimum"
+          feedback: "Requirement shown under the field before submit is attempted"
+          recovery: "Submit stays disabled until it is met"
+      confidence: INFERENCE
+      # The screens and their validation-error variants exist (8.21b, 8.22a,
+      # 8.25a are the built examples). Blur-timing is the pattern the forms use
+      # in code, but no user has been observed hitting it.
+
+    - id: location_permission
+      screen: "8.6 Location Permission"
+      action: "Grants or skips"
+      feedback: "Plain statement of what location is used for before the OS dialog"
+      decision: "Grant?"
+      yes: home_feed
+      no: home_feed
+      errors:
+        - trigger: "Permission denied at the OS level"
+          feedback: "No error. The feed loads without distance estimates."
+          recovery: "Distance reappears if the permission is granted later in Settings"
+      alt_paths:
+        - condition: "User skips without answering"
+          goes_to: home_feed
+      confidence: EVIDENCE
+      # A dedicated pre-permission screen exists rather than the OS dialog being
+      # fired cold. Denial is non-blocking by design: the feed is not gated on
+      # location, only distance estimates are.
+
+    - id: home_feed
+      screen: "8.7 Home Feed"
+      action: "Scrolls the feed"
+      feedback: "Single-column cards: contributor, location line, media, access badge, caption, two comment previews"
+      decision: "Anything worth opening?"
+      yes: destination_page
+      no: search_or_filter
+      alt_paths:
+        - condition: "Filters applied and nothing matches"
+          goes_to: feed_empty
+        - condition: "Device offline at launch"
+          goes_to: feed_offline
+      confidence: EVIDENCE
+
+    - id: destination_page
+      screen: "8.14 Destination Page"
+      action: "Taps the post"
+      feedback: "Hero carousel, then Trip Readiness above any narrative content"
+      decision: "Is it open, and is the road passable?"
+      yes: route_detail
+      no: exit_informed
+      errors:
+        - trigger: "Destination deleted or slug wrong"
+          feedback: "Full-screen not-found state, not a banner above an empty page"
+          recovery: "Back is always offered; retry is not, because a 404 does not become a 200 on a second try"
+        - trigger: "Server fault"
+          feedback: "Full-screen state saying it is not the user's connection, plus Try again"
+          recovery: "Retry refetches. Downloaded content is unaffected."
+      confidence: EVIDENCE
+      # The Feed Card -> Destination Page edge exists in the design file
+      # (graph.js: "push 8.14 Destination Page via [Feed Card]") and was missing
+      # from the implementation until 2026-08-05. See 10-testing.md.
+
+    - id: route_detail
+      screen: "8.15 Route Detail"
+      action: "Opens a route from the Route Card"
+      feedback: "Map, then stats, then waypoints. Save and Download pinned to the bottom."
+      decision: "Take this route?"
+      yes: download_tier
+      no: destination_page
+      alt_paths:
+        - condition: "Route has thin documentation"
+          goes_to: route_limited
+        - condition: "User needs emergency detail"
+          goes_to: emergency_card
+      confidence: EVIDENCE
+
+    - id: download_tier
+      screen: "8.45 Download Tier Selection"
+      action: "Picks Basic, Standard or Complete"
+      feedback: "Each tier lists what it includes and its size before the choice is made"
+      decision: "Enough storage?"
+      yes: downloaded
+      no: storage_management
+      errors:
+        - trigger: "Download interrupted"
+          feedback: "Package shows a paused state with what completed"
+          recovery: "Resume rather than restart"
+      confidence: ASSUMPTION
+      # The screens, tiers and package states are designed and built as UI. The
+      # transport that actually fetches and stores the parts does not exist in
+      # the repository. Everything below this step is therefore designed
+      # behaviour, not observed behaviour.
+
+    - id: downloaded
+      screen: "8.34 Saved — Downloaded"
+      action: "Leaves for the trip"
+      feedback: "Package listed with tier and size"
+      decision: "None"
+      confidence: ASSUMPTION
+
+    - id: emergency_card
+      screen: "8.19 Emergency Safety Card"
+      action: "Taps Emergency from the route"
+      feedback: "Numbers and nearest help, reachable in one tap from the route"
+      decision: "None"
+      errors:
+        - trigger: "Device has no dialler, for example a tablet or a locked-down work profile"
+          feedback: "Alert showing the number as text"
+          recovery: "Number can be read or copied and dialled by hand"
+      confidence: EVIDENCE
+      # The no-dialler fallback is implemented, not just designed:
+      # Frontend/src/screens/destination/EmergencyScreen.tsx.
+
+# ---------------------------------------------------------------------------
+# FLOW 2: contribution
+# ---------------------------------------------------------------------------
+
+flow_2_contribution:
+  entry: "Signed-in user taps Create in the tab bar after a trip."
+
+  steps:
+    - id: create_choice
+      screen: "8.20 Create Choice"
+      action: "Picks one of four intents"
+      feedback: "Four labelled cards: new destination, route on an existing destination, condition update, report an issue"
+      decision: "Which intent?"
+      yes: step_1
+      no: condition_update
+      alt_paths:
+        - condition: "Email not verified"
+          goes_to: create_blocked
+      confidence: EVIDENCE
+      # A choice screen ahead of the wizard is a deliberate step. It separates
+      # four tasks of very different weight, so a condition update does not
+      # begin by looking like a six-step submission.
+
+    - id: step_1
+      screen: "8.21 Step 1 — Basic Info"
+      action: "Names the destination, picks a category and region"
+      feedback: "Step 1 of 6 with a progress track"
+      decision: "Does this destination already exist?"
+      yes: duplicate_suggestion
+      no: step_2
+      errors:
+        - trigger: "Required field empty on Continue"
+          feedback: "8.21b, the built validation-error state for this step"
+          recovery: "Continue is blocked, the offending field is named, entered data is retained"
+      confidence: EVIDENCE
+
+    - id: duplicate_suggestion
+      screen: "8.21a Duplicate Suggestion"
+      action: "Chooses between adding to the existing destination or continuing as new"
+      feedback: "The candidate match is shown with enough detail to judge it"
+      decision: "Same place?"
+      yes: exit_to_existing
+      no: step_2
+      confidence: EVIDENCE
+      # Duplicate handling sits at step 1 rather than at submit. Catching it
+      # after six steps of work would mean discarding all of it.
+
+    - id: step_2
+      screen: "8.22 Step 2 — Route Info"
+      action: "Route type, distance, surface, waypoints"
+      feedback: "Progress advances"
+      decision: "None"
+      errors:
+        - trigger: "Required field empty"
+          feedback: "8.22a validation-error state"
+          recovery: "Same as step 1"
+      confidence: EVIDENCE
+
+    - id: step_3
+      screen: "8.23 Step 3 — Access & Safety"
+      action: "Access status, safety level, whether to protect coordinates"
+      feedback: "Protecting coordinates is offered here, at the point the location is described"
+      decision: "Protect the exact location?"
+      yes: step_4
+      no: step_4
+      confidence: EVIDENCE
+      # Coordinate protection is a contributor decision made during submission
+      # rather than a moderator decision made afterwards.
+
+    - id: step_4
+      screen: "8.24 Step 4 — Caption"
+      action: "Writes the trip account"
+      feedback: "Free text, set in the serif face used only for captions"
+      decision: "None"
+      confidence: EVIDENCE
+
+    - id: step_5
+      screen: "8.25 Step 5 — Media"
+      action: "Adds up to six photos"
+      feedback: "Thumbnails with a remove control"
+      decision: "None"
+      errors:
+        - trigger: "Fewer photos than required"
+          feedback: "8.25a validation-error state"
+          recovery: "Continue blocked until the minimum is met"
+      confidence: ASSUMPTION
+      # The picker UI is designed and the screens exist. The native photo picker
+      # is not wired to the platform in the repository, so the actual selection
+      # behaviour is unobserved.
+
+    - id: step_6
+      screen: "8.26 Step 6 — Review & Submit"
+      action: "Reviews every field, submits"
+      feedback: "All six steps summarised on one screen before anything is sent"
+      decision: "Submit?"
+      yes: under_review
+      no: step_1
+      errors:
+        - trigger: "Submission fails"
+          feedback: "Error state; the draft is not lost"
+          recovery: "Draft remains in 8.29 Drafts List"
+      confidence: EVIDENCE
+
+    - id: under_review
+      screen: "8.41 Under Review List"
+      action: "Waits"
+      feedback: "Submission listed as pending"
+      decision: "Moderator outcome?"
+      yes: merged_notice
+      no: rejected
+      alt_paths:
+        - condition: "Moderator merges it into an existing destination"
+          goes_to: merged_notice
+        - condition: "Moderator rejects it"
+          goes_to: rejected
+      confidence: EVIDENCE
+
+    - id: merged_notice
+      screen: "8.41b Contributions — Merged"
+      action: "Reads the notice on their profile"
+      feedback: "Names both the submitted title and the destination it now lives on, with a link to it"
+      decision: "None"
+      confidence: EVIDENCE
+      # Captured on device:
+      # evidence/03-final-screens/04-my-profile-merge-notice.png
+      # The notice is accent-bordered rather than caution-coloured. A merge is a
+      # good outcome, and colouring it as a problem would misrepresent it.
+
+# ---------------------------------------------------------------------------
+# FAILURE AND RECOVERY PATHS
+# ---------------------------------------------------------------------------
+
+failure_paths:
+
+  - id: feed_offline
+    screen: "8.43 Home Feed — Offline"
+    trigger: "No connection at launch"
+    feedback: "Cached feed with an offline banner. Downloaded routes remain openable."
+    recovery: "Reconnecting refetches. Nothing the user had is discarded."
+    confidence: EVIDENCE
+    # The caching layer serves from cache on any retryable error, not only on a
+    # hard offline state: Frontend/src/offline/CachingRepository.ts.
+
+  - id: feed_empty
+    screen: "8.10 Home Feed — Empty (filtered)"
+    trigger: "Filters exclude every result"
+    feedback: "Empty state naming the filters as the cause, with a clear action"
+    recovery: "Clear filters returns the unfiltered feed"
+    confidence: EVIDENCE
+    # Distinguished from a genuinely empty feed. The cause is different and so
+    # is the action, so they are two states rather than one.
+
+  - id: destination_not_found
+    screen: "8.14 Destination Page, not-found state"
+    trigger: "Deleted destination, or a stale link"
+    feedback: "Full-screen state. No retry offered."
+    recovery: "Back, which is available even on a cold deep link"
+    confidence: EVIDENCE
+    # Retry is withheld deliberately. Offering it on a 404 implies the app knows
+    # something it does not.
+
+  - id: blocking_error
+    screen: "8.50 Error — Blocking"
+    trigger: "Failure the user cannot work around"
+    feedback: "Full-screen, states whose fault it is, offers the one available action"
+    recovery: "Retry where the error is retryable, otherwise back"
+    confidence: EVIDENCE
+
+  - id: create_blocked
+    screen: "8.20a Create — Email unverified"
+    trigger: "Unverified account attempts to contribute"
+    feedback: "Blocked with the reason and a resend action"
+    recovery: "Verify, then return to the same intent"
+    confidence: EVIDENCE
+
+  - id: rejected
+    screen: "8.41a Submission Rejected"
+    trigger: "Moderator rejects the submission"
+    feedback: "Reason given"
+    recovery: "Draft can be edited and resubmitted"
+    confidence: EVIDENCE
+
+  - id: storage_management
+    screen: "8.34b Storage Management"
+    trigger: "Not enough space for the chosen tier"
+    feedback: "What is stored, what it costs, what can be removed"
+    recovery: "Remove a package, then download"
+    confidence: ASSUMPTION
+    # Depends on the same unbuilt download transport as flow 1.
+
+# ---------------------------------------------------------------------------
+# EDGE CASES
+# ---------------------------------------------------------------------------
+
+edge_cases:
+
+  - id: hidden_coordinates
+    screen: "8.14 Destination Page"
+    condition: "Contributor protected the location"
+    behaviour: "Destination is fully discoverable. Trip Readiness reads 'Hidden, coordinates protected by the contributor'. The pin is withheld."
+    confidence: EVIDENCE
+    # Captured on device:
+    # evidence/05-state-captures/01-destination-page-coordinates-protected.png
+    # Server-side per the API contract, not hidden in the client. A client-side
+    # hide would still ship the coordinates to anyone reading the response.
+
+  - id: route_limited
+    screen: "8.14a Destination Page — Limited route info"
+    condition: "Route has too little documentation for a detail page"
+    behaviour: "Labelled Limited, derived from which fields are absent"
+    confidence: EVIDENCE
+    # Never a completeness score. A percentage invites contributors to farm the
+    # number rather than document the road, and it implies a precision that
+    # absent data does not support.
+
+  - id: limited_vs_missing
+    screen: "8.15 Route Detail"
+    condition: "A Limited route and a deleted route are currently indistinguishable"
+    behaviour: "Both arrive as NOT_FOUND and render the same not-found state"
+    confidence: EVIDENCE
+    # An open defect, found on 2026-08-05 while wiring the error states. Telling
+    # them apart needs a distinct code from the server. Recorded in 12-outcome.md
+    # rather than quietly fixed in the design.
+
+  - id: inactive_contributor
+    screen: "8.31c Contributor Profile — Inactive"
+    condition: "Contributor has stopped posting"
+    behaviour: "Their routes stay published, and the profile says so explicitly"
+    confidence: EVIDENCE
+    # A two-year-old route is often still the best information about that road.
+    # Hiding it would lose the thing the product is for.
+
+  - id: stale_conditions
+    screen: "8.14 Destination Page"
+    condition: "Latest condition update is months old"
+    behaviour: "Age is stated in the freshness row rather than the entry being hidden"
+    confidence: EVIDENCE
+
+  - id: conflicting_reports
+    screen: "8.14 Destination Page"
+    condition: "Two contributors report different conditions"
+    behaviour: "Both shown as a Conflict Pair. Neither is silently discarded."
+    confidence: EVIDENCE

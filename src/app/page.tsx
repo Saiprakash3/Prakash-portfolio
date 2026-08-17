@@ -1,69 +1,175 @@
-import Image from "next/image";
+import { Nav } from "@/components/site/Nav";
+import { Hero } from "@/components/site/Hero";
+import { WorkRow } from "@/components/site/WorkRow";
+import { Contact, Footer } from "@/components/site/Contact";
+import { Pending } from "@/components/site/Pending";
+import { Legend } from "@/components/apparatus/Marker";
+import { Reveal } from "@/components/motion/Reveal";
+import { SpecimenCanvas } from "@/components/specimen/SpecimenCanvas";
+import { cases } from "@/lib/cases";
+
+function Container({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto w-full max-w-[1120px] px-s4 md:px-[64px]">
+      {children}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      <Nav />
+
+      <main id="content" className="flex-1">
+        <Hero />
+
+        {/* The light band. A surface, not a mode: hard edges, full bleed, and
+            the evidence sits under light. Accent inside is signal-dim. */}
+        <section id="work" className="scroll-mt-[72px] bg-paper">
+          <Container>
+            <div className="pt-s10 pb-s6">
+              <Reveal tier="text">
+                <p className="font-mono text-badge uppercase tracking-[0.08em] text-paper-ash">
+                  Selected work
+                </p>
+                <p className="text-body text-paper-ash mt-s3 max-w-[52ch]">
+                  Two projects, both solo. Each one went from an audit through
+                  research, architecture and a design system to a build that
+                  runs. Each case says what it proved and what it didn&rsquo;t.
+                </p>
+                <div className="mt-s6">
+                  <Legend grades={["evidence", "assumption"]} surface="light" />
+                </div>
+              </Reveal>
+            </div>
+
+            <div className="pb-s10">
+              {cases.map((entry, i) => (
+                <WorkRow key={entry.slug} entry={entry} flip={i % 2 === 1} />
+              ))}
+            </div>
+          </Container>
+        </section>
+
+        <Container>
+          <section id="systems" className="scroll-mt-[72px] pt-s10">
+            <Reveal tier="text">
+              <p className="font-mono text-badge uppercase tracking-[0.08em] text-ash">
+                Systems
+              </p>
+              <p className="text-body text-ash mt-s3 max-w-[52ch]">
+                Both projects needed a system before they needed screens. These
+                are rendered live rather than screenshotted, so the components
+                below are real components, and the contrast figures are computed
+                in your browser as you read them.
+              </p>
+            </Reveal>
+
+            <div className="mt-s6">
+              <Reveal tier="media">
+                <SpecimenCanvas />
+              </Reveal>
+            </div>
+
+            <div className="mt-s10 grid gap-s6 md:grid-cols-2">
+              <Reveal tier="section">
+                <div className="border-t border-steel pt-s4">
+                  <h3 className="text-h3 font-semibold text-bone">
+                    The RouteXplore system
+                  </h3>
+                  <p className="text-body-sm text-ash mt-s3">
+                    49 component sets in light and dark. Colour, spacing,
+                    radius, motion and type are closed token unions, so an
+                    invalid name fails to compile. 70 colour pairings verified
+                    at AA and AAA in both modes.
+                  </p>
+                  <a
+                    href="/systems/routexplore"
+                    className="mt-s3 inline-block font-mono text-meta uppercase tracking-[0.08em] text-[var(--signal)] border-b border-[var(--signal)] pb-[3px] transition-colors hover:text-bone hover:border-bone"
+                  >
+                    Explore the full system
+                  </a>
+                </div>
+              </Reveal>
+
+              <Reveal tier="section" delay={0.05}>
+                <div className="border-t border-steel pt-s4">
+                  <h3 className="text-h3 font-semibold text-bone">
+                    The timetable system
+                  </h3>
+                  <p className="text-body-sm text-ash mt-s3">
+                    Foundations, components, domain components and patterns,
+                    written before the screens were drawn: 22 generic and 13
+                    domain components, a 20-rule conflict taxonomy, and five
+                    verified status solids.
+                  </p>
+                  <a
+                    href="/systems/timetable"
+                    className="mt-s3 inline-block font-mono text-meta uppercase tracking-[0.08em] text-[var(--signal)] border-b border-[var(--signal)] pb-[3px] transition-colors hover:text-bone hover:border-bone"
+                  >
+                    Explore the full system
+                  </a>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+
+          <section
+            id="about"
+            className="scroll-mt-[72px] mt-s16 border-t border-steel pt-s10"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <Reveal tier="text">
+              <p className="font-mono text-badge uppercase tracking-[0.08em] text-ash">
+                About
+              </p>
+              <div className="mt-s3 max-w-[52ch]">
+                <Pending>
+                  Opening paragraph pending. Gap 5: two or three sentences, who
+                  you are and what you are doing now. Resume download pending
+                  gap 24.
+                </Pending>
+              </div>
+
+              <ul className="mt-s4 flex flex-wrap gap-s2 font-mono text-meta text-ash">
+                {[
+                  "Visakhapatnam, Andhra Pradesh",
+                  "2 case studies, 144 screens",
+                ].map((chip) => (
+                  <li
+                    key={chip}
+                    className="border border-steel px-s2 py-[3px] rounded-[4px]"
+                  >
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-s6 flex flex-wrap gap-s4">
+                <a
+                  href="/about"
+                  className="font-mono text-meta uppercase tracking-[0.08em] text-[var(--signal)] border-b border-[var(--signal)] pb-[3px] transition-colors hover:text-bone hover:border-bone"
+                >
+                  More about me
+                </a>
+                <a
+                  href="#contact"
+                  className="font-mono text-meta uppercase tracking-[0.08em] text-ash border-b border-steel pb-[3px] transition-colors hover:text-bone hover:border-bone"
+                >
+                  Say hello
+                </a>
+              </div>
+            </Reveal>
+          </section>
+
+          <div className="mt-s16">
+            <Reveal tier="text">
+              <Contact />
+            </Reveal>
+            <Footer />
+          </div>
+        </Container>
       </main>
-    </div>
+    </>
   );
 }

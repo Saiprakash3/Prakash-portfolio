@@ -1,0 +1,91 @@
+Component,Layer,State,Behaviour,Evidence,Confidence
+Button,Base,Default,"Primary filled, Secondary outlined, Tertiary text, Destructive for irreversible actions",Frontend/src/components/base/Button.tsx,EVIDENCE
+Button,Base,Pressed,"Per-variant pressed spec rather than a global opacity change, so each surface dims appropriately",Button.tsx STATES table,EVIDENCE
+Button,Base,Disabled,"Dimmed via opacity and accessibilityState disabled, so a screen reader announces it rather than only looking inert",Button.tsx,EVIDENCE
+Button,Base,Loading,"Label is replaced by a spinner, width held so the layout does not jump",Button.tsx,EVIDENCE
+Button,Base,Focused,"Keyboard focus is a hardware-keyboard and switch-control case on mobile, not a pointer case",21_accessibility.md,INFERENCE
+Input,Base,Default,Outlined field with a label above and helper text below,Input.tsx,EVIDENCE
+Input,Base,Focused,"Accent border. keyboardType and returnKeyType set per field, so an email field gets an email keyboard","7 screens set keyboardType, 9 set returnKeyType",EVIDENCE
+Input,Base,Error,"Message sits below the field and is announced, not only coloured","Input.tsx, 21_accessibility.md",EVIDENCE
+Input,Base,Disabled,Non-editable and dimmed,Input.tsx,EVIDENCE
+TextArea,Base,Default,"Multi-line, grows to a cap then scrolls internally",TextArea.tsx,EVIDENCE
+TextArea,Base,Error,Same treatment as Input so the two never disagree,TextArea.tsx,EVIDENCE
+Toggle,Base,Default,"Off and On, with the switch itself carrying the state rather than a separate label",Toggle.tsx,EVIDENCE
+Toggle,Base,Pressed,Self-swap wired on the component so the toggle animates in place,23_figma_build_checklist.md phase 6,EVIDENCE
+SegmentedControl,Base,Default,"Selection slides, only the content below changes. Chrome above holds still","SegmentedControl.tsx, 8.32 My Profile",EVIDENCE
+SegmentedControl,Base,Pressed,"Segment is a state, not navigation. Android back exits the screen rather than stepping between segments","Finding 3.11, 09_information_architecture.md",EVIDENCE
+TabBar,Base,Default,"Five tabs. Active tab uses a filled glyph, inactive uses outline","TabBar.tsx, device capture",EVIDENCE
+TabBar,Base,Pressed,"Fade between tabs rather than a slide, since five tabs are not a sequence",TabNavigator.tsx,EVIDENCE
+TabBar,Base,Default,"Measured on device at 144 physical pixels per cell at 2.0 density, giving 72dp across a 360dp screen",realme NARZO N61 uiautomator dump,EVIDENCE
+BottomSheet,Base,Default,Three sizes as fractions of screen height rather than the fixed 254 / 422 / 760 the canvas drew,BottomSheet.tsx HEIGHT_FRACTION,EVIDENCE
+BottomSheet,Base,Pressed,"Grabber promises drag, and drag works. Downward only",BottomSheet.tsx drag gesture,EVIDENCE
+BottomSheet,Base,Interrupted,"Android hardware and gesture back dismisses the sheet, not the screen behind it, via onRequestClose",BottomSheet.tsx,EVIDENCE
+BottomSheet,Base,Focused,"Lifts by keyboard height when an input inside gains focus, clamped so a tall sheet is not pushed off the top",evidence/08-build-findings/02-fix-sheet-lifts-above-keyboard.png,EVIDENCE
+ConfirmModal,Base,Default,"Centred dialog, deliberately not a bottom sheet, so a destructive action is not under the thumb",ConfirmModal.tsx,EVIDENCE
+ConfirmModal,Base,Error,"States the consequence in plain words. Delete comment reads: this removes the comment with no trace, it cannot be undone",ConfirmModal.tsx,EVIDENCE
+Toast,Base,Success,"Confirms a completed write. Compact form hugs its text, snackbar form stretches and pushes its action to the far edge",Toast.tsx,EVIDENCE
+Toast,Base,Default,Carries an optional trailing action slot. No screen currently uses it for undo,Toast.tsx actionLabel,EVIDENCE
+AlertBanner,Base,Error,"Partial failure only, sitting above content that did load",AlertBanner.tsx,EVIDENCE
+AlertBanner,Base,Offline,Announces the offline state on the feed as information rather than as an error,8.43 Home Feed Offline,EVIDENCE
+ErrorState,Base,Error,"Whole-screen failure. Presentation derived from the error code, never chosen by the caller",ErrorState.tsx PRESENTATIONS,EVIDENCE
+ErrorState,Base,Network retry,"Try again shown only when the error is retryable. NETWORK, TIMEOUT and SERVER_ERROR qualify, a 404 does not","ErrorState.tsx, errors.ts retryable",EVIDENCE
+ErrorState,Base,Offline,No connection state names what still works offline rather than only what failed,ErrorState.tsx NETWORK copy,EVIDENCE
+ErrorState,Base,Error,"Announced once as a live region so a screen reader is told when it finishes reading, not interrupted",ErrorState.tsx accessibilityLiveRegion,EVIDENCE
+EmptyState,Base,Empty,"Six types. Four have nothing to do and carry no action, two carry one",EmptyState.tsx TYPES,EVIDENCE
+EmptyState,Base,No results,"Search with no matches is distinct from a filtered feed with no matches, because the cause and the action differ","8.13 Search No Results, 8.10 Home Feed Empty",EVIDENCE
+Skeleton,Base,Loading,"Seven types shaped like the content they replace, so the layout does not shift on arrival",Skeleton.tsx,EVIDENCE
+Spinner,Base,Loading,Used where the shape of incoming content is unknown. Skeletons are preferred where it is known,Spinner.tsx,EVIDENCE
+ProgressBar,Base,Loading,Determinate only. Used for the six-step contribution progress and download progress,"ProgressBar.tsx, 8.21 step track",EVIDENCE
+LoadingOverlay,Base,Loading,Blocks interaction during a write that must not be double-submitted,LoadingOverlay.tsx,EVIDENCE
+PhotoCarousel,Base,Default,Horizontal paging with page dots. Sizes itself by aspect ratio so it holds at any width,PhotoCarousel.tsx,EVIDENCE
+PhotoCarousel,Base,Pressed,Stationary tap opens the destination. A nested scrollable claims the gesture once the finger moves,FeedCard.tsx,EVIDENCE
+FeedCard,Domain,Default,"Four bands: creator header, media, body, inline comment input",FeedCard.tsx,EVIDENCE
+FeedCard,Domain,Success,Save is a persistent state. The heart fills and stays filled across sessions,"FeedCard.tsx, API contract idempotent save",EVIDENCE
+FeedCard,Domain,Pressed,Location line and media open the destination. Five nested pressables keep their own targets,FeedCard.tsx onPress,EVIDENCE
+FeedCard,Domain,Default,"Carries an Access Status badge and deliberately no freshness badge, since a feed is browsing rather than deciding",22_conflict_resolution.md conflict 24,EVIDENCE
+TripReadinessSummary,Domain,Default,"Access, safety and environment rows plus a dated attribution row naming who verified and when","TripReadinessSummary.tsx, 8.14",EVIDENCE
+TripReadinessSummary,Domain,Degraded mode,Hidden state reads coordinates protected by the contributor. The destination stays discoverable,evidence/05-state-captures/01-destination-page-coordinates-protected.png,EVIDENCE
+TripReadinessSummary,Domain,Default,"Destination-level only. No vehicle or road condition, which belong to a route",22_conflict_resolution.md conflict 1,EVIDENCE
+RouteCard,Domain,Default,"Renders every undocumented vehicle as undocumented, never as not suitable",RouteCard.tsx,EVIDENCE
+RouteCard,Domain,Degraded mode,"Limited is derived from which fields are absent, never from a completeness score","check-rules.js rule 3, 8.14a",EVIDENCE
+FreshnessBadge,Domain,Default,States the age of a condition report rather than hiding a stale one,"FreshnessBadge.tsx, freshness.ts",EVIDENCE
+ConflictPair,Domain,Error,Two disagreeing condition reports are both shown. Neither is silently discarded,ConflictPair.tsx,EVIDENCE
+ConditionUpdateItem,Domain,Default,Dated and attributed. Age is stated rather than implied,ConditionUpdateItem.tsx,EVIDENCE
+Comment,Domain,Default,"One announcement per comment. Handle and text read as one sentence, not two list items",Comment.tsx accessibilityLabel,EVIDENCE
+Comment,Domain,Pressed,Long press opens the action sheet. No persistent overflow icon on a comment row,"Comment.tsx onLongPress, 8.42d",EVIDENCE
+SocialLinks,Domain,Default,"Chips store platform and username, never a URL. The profile URL is rebuilt for opening","socialUrl.ts, API contract section 4",EVIDENCE
+SocialLinks,Domain,Pressed,"Opens the platform profile via an https URL, which resolves to the installed app or falls back to the browser",SocialLinks.tsx openSocialProfile,EVIDENCE
+OfflinePackageCard,Domain,Sync pending,"Package states cover queued, downloading, paused and complete","OfflinePackageCard.tsx, packages.ts",EVIDENCE
+OfflinePackageCard,Domain,Interrupted,An interrupted download shows what completed and resumes rather than restarting,8.34a Download Detail,ASSUMPTION
+OfflinePackageCard,Domain,Upload pending,Queued contributions are held by the sync queue with a per-kind priority,SyncQueue.ts,EVIDENCE
+EmergencySafetyCard,Domain,Default,Reachable in one tap from a route and readable offline,"EmergencyScreen.tsx, 8.19",EVIDENCE
+EmergencySafetyCard,Domain,Error,A device with no dialler shows the number as text so it can be dialled by hand,EmergencyScreen.tsx Alert fallback,EVIDENCE
+CreatorAccuracyScore,Domain,Default,Describes a contributor's track record. Never applied to a destination or route,"CreatorAccuracyScore.tsx, rule 3",EVIDENCE
+VerificationBadge,Domain,Default,Contributor verified and community confirmed are distinct badges with distinct meanings,VerificationBadge.tsx,EVIDENCE
+Home Feed,Screen,Loading,Feed card skeletons matching the real card shape,HomeFeedScreen.tsx,EVIDENCE
+Home Feed,Screen,Empty,Filtered-empty names the filters as the cause and offers Clear filters,8.10,EVIDENCE
+Home Feed,Screen,Offline,Cached feed with a banner. Downloaded routes stay openable,"8.43, CachingRepository.ts",EVIDENCE
+Home Feed,Screen,Network retry,"Pull to refresh, the only place in the product it exists",HomeFeedScreen.tsx RefreshControl,EVIDENCE
+Destination Page,Screen,Loading,Full-page skeleton,DestinationPageScreen.tsx,EVIDENCE
+Destination Page,Screen,Error,"Not found renders full screen with no retry, since a 404 does not become a 200 on a second attempt",DestinationPageScreen.tsx ErrorState,EVIDENCE
+Destination Page,Screen,Offline,Dedicated offline variant rather than a generic failure,8.44 Destination Page Offline,EVIDENCE
+Route Detail,Screen,Error,"Previously rendered the server developer message. Replaced, because it looked correct only under fixtures","RouteDetailScreen.tsx, fixed 2026-08-05",EVIDENCE
+Route Detail,Screen,Degraded mode,A Limited route and a deleted route are currently indistinguishable. Both arrive as NOT_FOUND,"Open defect, recorded in 12-outcome.md",EVIDENCE
+Create flow,Screen,Error,Per-step validation states exist as real screens rather than as inline-only handling,"8.21b, 8.22a, 8.25a",EVIDENCE
+Create flow,Screen,Disabled,Continue is blocked until the step's required fields are satisfied,StepScaffold.tsx,EVIDENCE
+Create flow,Screen,Upload pending,A failed submission keeps the draft rather than discarding entered work,8.29 Drafts List,EVIDENCE
+Create flow,Screen,Permission prompt,"Email verification gates contribution, with the reason stated and a resend action",8.20a Create Email unverified,EVIDENCE
+Location permission,Screen,Permission prompt,Dedicated screen explains the reason before the OS dialog fires,8.6 Location Permission,EVIDENCE
+Location permission,Screen,Permission denied,Non-blocking. The feed loads without distance estimates and nothing is gated,"8.6, LocationPermissionScreen.tsx",EVIDENCE
+Location permission,Screen,Permission denied,Distance reappears if the permission is granted later in system settings,LocationPermissionScreen.tsx,INFERENCE
+Profile,Screen,Success,"Merge notice names both the submitted title and its new home, accent bordered because a merge is a good outcome",evidence/03-final-screens/04-my-profile-merge-notice.png,EVIDENCE
+Profile,Screen,Empty,"No contributions yet carries an action, since there is something to do",EmptyState Contributions,EVIDENCE
+Search,Screen,No results,"Distinct from an empty search field, which shows suggestions instead","8.13, 8.11",EVIDENCE
+Search,Screen,Offline,Dedicated offline search state,8.11a Search Offline,EVIDENCE
+Application,System,Sync pending,"Writes queue while offline and drain when connectivity returns. The queue exists, the transport that drains it does not",SyncQueue.ts,ASSUMPTION
+Application,System,Degraded mode,"Reads fall back to cache on any retryable error, not only on a hard offline state",CachingRepository.ts read,EVIDENCE
+Application,System,Backgrounded,"Not handled. AppState is not referenced anywhere in the source, so nothing pauses, refetches or re-authenticates on resume",grep AppState: 0 files,EVIDENCE
+Application,System,Low battery,"Not handled. No battery API is referenced. Download tiers give size before committing, which is the closest the product comes to a power consideration",grep battery: 0 files,EVIDENCE
+Application,System,Interrupted,Incoming call or app switch during a form relies on platform state restoration. Not explicitly implemented or tested,No AppState handling,ASSUMPTION
+Application,System,Default,"Reduce Motion honoured at source and subscribed to, so enabling it mid-session takes effect without a restart",useMotion.ts AccessibilityInfo,EVIDENCE
+Application,System,Default,"Light and dark are full themes, not an inversion. 70 colour pairings checked against WCAG AA and AAA in both",check-a11y.js,EVIDENCE

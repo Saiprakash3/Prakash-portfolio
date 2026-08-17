@@ -1,0 +1,341 @@
+flow: "Term setup through to a published timetable"
+covers: "USER_FLOWS.md F-01, F-02, F-03, F-04, F-05, F-08"
+roles: [Admin, HOD, Faculty, Student, Lab Coordinator]
+diagrams:
+  - "evidence/04-flow-diagrams/01-timetable-lifecycle-state-machine.svg"
+  - "evidence/04-flow-diagrams/02-generate-review-approve-publish-swimlane.svg"
+  - "evidence/04-flow-diagrams/03-cell-edit-conflict-severity.svg"
+
+confidence_key:
+  EVIDENCE: "Specified in a source document or verifiable in the repository or design file."
+  TESTIMONY: "Stated directly by the product owner."
+  INFERENCE: "Reasoned from documented behaviour; not stated outright."
+  ASSUMPTION: "Unvalidated. No user has done this."
+
+entry: "Admin signs in at the start of a term. There is no timetable for the term yet, so the Timetable area shows an empty state rather than a grid."
+
+preconditions:
+  - "The account exists and its stored role is Admin."
+  - "The department's master data may be empty; the flow starts from nothing."
+
+steps:
+
+  - id: sign_in
+    screen: "Login, shared by all five roles"
+    action: "Admin enters identifier and password and picks a role from the role field."
+    feedback: "On success, routing goes to the shell that matches the account's stored role."
+    decision: "Does the selected role match the account's actual role record?"
+    "yes": setup_overview
+    "no": sign_in_role_mismatch
+    errors:
+      - trigger: "Wrong password, or unknown identifier."
+        feedback: "Inline error on the form. The message does not say which of the two was wrong."
+        recovery: "Retry on the same screen. Nothing is cleared except the password."
+      - trigger: "Backend unreachable."
+        feedback: "A network error distinct from a credentials error, so a down server does not read as a rejected login."
+        recovery: "Retry. This was originally a single generic message and was split during implementation."
+    confidence: EVIDENCE
+
+  - id: sign_in_role_mismatch
+    screen: "Login, shared by all five roles"
+    action: "None. The mismatch is caught before routing."
+    feedback: "Login fails. The role field is a convenience only; the backend validates the selection against the stored role record."
+    decision: "None."
+    confidence: EVIDENCE
+
+  - id: setup_overview
+    screen: "Setup Overview"
+    action: "Admin reads what is configured and what is missing."
+    feedback: "Nine categories, each showing empty, partial or complete, with a count fixed at the top of the area. Blocked categories carry a one-line dependency reason."
+    decision: "Is every category complete?"
+    "yes": timetable_empty
+    "no": setup_category
+    alt_paths:
+      - condition: "Admin returns next term with data already present."
+        goes_to: setup_category
+      - condition: "Admin opens Setup mid-term to correct one record."
+        goes_to: setup_category
+    confidence: EVIDENCE
+
+  - id: setup_category
+    screen: "Setup category, one of nine"
+    action: "Admin adds records one at a time, or opens bulk import, or edits and deletes existing rows."
+    feedback: "Table updates. The overview count updates behind it."
+    decision: "Is this a first-time bulk entry or an individual correction?"
+    "yes": bulk_import
+    "no": setup_overview
+    errors:
+      - trigger: "Admin deletes a record that another record depends on, such as a faculty member already carrying a subject mapping."
+        feedback: "Deletion is blocked, and the dialog names what is using the record rather than only refusing."
+        recovery: "Admin removes the dependency first, or keeps the record."
+      - trigger: "Form validation fails on add."
+        feedback: "Inline field errors. This behaviour already existed in the old product and was deliberately preserved."
+        recovery: "Correct the field and resubmit."
+    alt_paths:
+      - condition: "Category is an elective basket, which is built across nested steps."
+        goes_to: elective_basket_config
+    confidence: EVIDENCE
+
+  - id: bulk_import
+    screen: "Bulk import, four-step modal stepper"
+    action: "Download template, upload a filled file, review validation, confirm."
+    feedback: "Row-level validation before anything is committed. The stepper closes back to an updated Setup Overview."
+    decision: "Did every row validate?"
+    "yes": setup_overview
+    "no": bulk_import
+    errors:
+      - trigger: "Some rows fail validation."
+        feedback: "Failures are shown per row at the validate step, before commit."
+        recovery: "Fix the file and re-upload, or accept the valid subset."
+    confidence: EVIDENCE
+
+  - id: elective_basket_config
+    screen: "Elective basket configuration"
+    action: "Admin defines a basket, its subjects, and the shared time slot for the year group."
+    feedback: "The time slot picker never offers the 12:00 to 13:00 lunch slot. Only the six teaching periods appear."
+    decision: "None."
+    alt_paths:
+      - condition: "Editing an existing basket."
+        goes_to: elective_basket_config
+    confidence: EVIDENCE
+
+  - id: timetable_empty
+    screen: "Timetable, no timetable yet"
+    action: "Admin clicks Generate."
+    feedback: "Status reads 'No timetable yet'. Generate is the only prominent action on the screen."
+    decision: "Is Setup complete and no timetable in existence?"
+    "yes": generating
+    "no": setup_overview
+    errors:
+      - trigger: "Generate attempted while status is Pending HOD Approval or Approved."
+        feedback: "Toast: the timetable is waiting on the HOD's response. Generation is gated, not always available."
+        recovery: "Wait for the HOD, or view the pending timetable read-only."
+    confidence: EVIDENCE
+
+  - id: generating
+    screen: "Timetable, generating"
+    action: "Admin waits."
+    feedback: "Progress indication only. Detailed per-stage progress was deliberately deferred rather than designed and left unbuilt."
+    decision: "Did the algorithm produce a valid assignment?"
+    "yes": draft_post_generation
+    "no": generation_failed
+    confidence: EVIDENCE
+
+  - id: generation_failed
+    screen: "Timetable, generation failed"
+    action: "Admin reads the stated cause and returns to Setup."
+    feedback: "A named likely cause rather than a generic failure, for example faculty load limits too tight for the available slots."
+    decision: "None."
+    alt_paths:
+      - condition: "Cause is a setup constraint the admin can loosen."
+        goes_to: setup_category
+    confidence: EVIDENCE
+
+  - id: draft_post_generation
+    screen: "Timetable draft, post-generation"
+    action: "Admin reads the summary before touching the grid."
+    feedback: "Status becomes Draft. A summary panel reports sessions placed, gaps needing attention, and placements the repair pass adjusted. Unresolved gaps are highlighted in the grid."
+    decision: "Are there gaps or conflicts worth fixing before sending?"
+    "yes": cell_edit
+    "no": send_for_approval
+    confidence: EVIDENCE
+
+  - id: cell_edit
+    screen: "Timetable draft, cell edit drawer open"
+    action: "Admin clicks a cell and changes subject, faculty, room or slot."
+    feedback: "Checks run as the admin types. No separate check-conflicts action exists. The grid stays visible beside the drawer, so the other end of a conflict stays visible too."
+    decision: "What severity did the change produce?"
+    "yes": cell_saved
+    "no": cell_blocked
+    errors:
+      - trigger: "Conflict checker unreachable."
+        feedback: "Inline notice that live checking is unavailable and the edit will be checked on save instead."
+        recovery: "Not blocking. Editing continues; the server check still runs at save."
+      - trigger: "Server rejects the write after the client passed it."
+        feedback: "The reason is surfaced and the change reverts."
+        recovery: "Admin adjusts and retries."
+    alt_paths:
+      - condition: "Severity is Warning. Admin chooses to accept."
+        goes_to: cell_saved
+      - condition: "Severity is Informational."
+        goes_to: cell_saved
+      - condition: "Admin leaves with pending edits."
+        goes_to: draft_post_generation
+    confidence: EVIDENCE
+
+  - id: cell_blocked
+    screen: "Timetable draft, cell edit drawer open"
+    action: "Admin must pick a different value. There is no accept option."
+    feedback: "Blocking severity. The field stays open and the cell cannot close on an impossible state, such as the same person or room committed twice in one slot."
+    decision: "Has the admin chosen a valid alternative?"
+    "yes": cell_saved
+    "no": cell_blocked
+    confidence: EVIDENCE
+
+  - id: cell_saved
+    screen: "Timetable draft, review and edit"
+    action: "Admin continues to the next cell, or stops."
+    feedback: "The summary panel updates to reflect gaps resolved or conflicts introduced. Warning-severity cells stay marked as conflicted for later review. Edits auto-save with a last-edited stamp."
+    decision: "More cells to fix?"
+    "yes": cell_edit
+    "no": send_for_approval
+    confidence: EVIDENCE
+
+  - id: send_for_approval
+    screen: "Send for approval, modal"
+    action: "Admin optionally writes a note to the HOD and confirms."
+    feedback: "Confirming is the entire action. Status becomes Pending HOD Approval and the timetable locks in the same call. Editing and generation are both disabled from that moment."
+    decision: "Does the admin confirm, or cancel out of the dialog?"
+    "yes": hod_review
+    "no": draft_post_generation
+    handoff: "This is the seam between two people. The prototype cannot click across it, because Admin and HOD are different sessions."
+    errors:
+      - trigger: "Send attempted while status is not Draft."
+        feedback: "The action is disabled with the current status given as the reason."
+        recovery: "None needed; the state already moved on."
+    confidence: EVIDENCE
+
+  - id: hod_review
+    screen: "HOD Approvals list, then Approval Detail"
+    action: "HOD signs in, opens Approvals, and reads the submitted timetable read-only."
+    feedback: "The Approvals destination appears in HOD navigation only because something is pending. The admin's note is shown at the top. Conflicts the admin left in are visually marked. The grid is read-only; there is no cell editing for the HOD."
+    decision: "Approve, or request changes?"
+    "yes": approved
+    "no": changes_requested
+    errors:
+      - trigger: "Network fails mid-decision."
+        feedback: "The action stays available."
+        recovery: "Retry."
+    alt_paths:
+      - condition: "Queue is empty because nothing is pending."
+        goes_to: hod_empty
+    confidence: EVIDENCE
+
+  - id: hod_empty
+    screen: "HOD Approvals list, empty"
+    action: "None available."
+    feedback: "The Approvals area hides itself from HOD navigation once the queue drains. This is why the product has no notification centre: the nav item is the notification, and the model is one active timetable at a time."
+    decision: "None."
+    confidence: EVIDENCE
+
+  - id: changes_requested
+    screen: "HOD Request Changes, modal"
+    action: "HOD writes a required reason and confirms."
+    feedback: "Status returns to Draft and the lock releases. This is the only edge that unlocks a submitted timetable."
+    decision: "None."
+    alt_paths:
+      - condition: "This is the third draft, reached when the HOD has requested changes twice."
+        goes_to: draft_third_warning
+    confidence: EVIDENCE
+
+  - id: draft_third_warning
+    screen: "Timetable draft, third draft"
+    action: "Admin revises again."
+    feedback: "A persistent warning banner, not a toast, because the condition lasts as long as the draft does. The draft limit is two under normal operation."
+    decision: "None."
+    confidence: EVIDENCE
+
+  - id: approved
+    screen: "Timetable, approved"
+    action: "Admin returns and sees the decision."
+    feedback: "Status reads Approved. The admin learns this by loading the Timetable area, because there is no email and no inbox anywhere in this system."
+    decision: "Publish now?"
+    "yes": publish
+    "no": approved
+    confidence: EVIDENCE
+
+  - id: publish
+    screen: "Publish confirmation"
+    action: "Admin types the confirmation word and confirms."
+    feedback: "Type-to-confirm, because publishing is the irreversible step and makes the timetable visible to every faculty member, student and lab coordinator at once."
+    decision: "Delete the retained drafts as part of publishing?"
+    "yes": published
+    "no": published
+    errors:
+      - trigger: "Republishing over an already-published timetable."
+        feedback: "A separate confirmation naming the overwrite, since there is no undo on republish. This was the audit's most repeated complaint."
+        recovery: "Cancel. Recovery after confirming is out of scope: version history is deferred."
+    confidence: EVIDENCE
+
+  - id: published
+    screen: "Timetable, published"
+    action: "None."
+    feedback: "Status reads Published with a published-on timestamp beside it. Draft deletion becomes available at this point and not before."
+    decision: "None."
+    confidence: EVIDENCE
+
+  - id: read_only_view
+    screen: "My Timetable, per role"
+    action: "Faculty, Student or Lab Coordinator signs in and reads their own schedule."
+    feedback: "The same published data filtered per role, with a 'Published, as of' timestamp. No edit affordances exist in this shell at all."
+    decision: "None."
+    alt_paths:
+      - condition: "The person has no assignments in the published timetable."
+        goes_to: read_only_empty
+      - condition: "Opened on a phone at 375."
+        goes_to: read_only_view
+    confidence: EVIDENCE
+
+  - id: read_only_empty
+    screen: "My Timetable, no assignments"
+    action: "None."
+    feedback: "An explicit empty state rather than a blank grid, so an unassigned person cannot mistake it for a loading failure."
+    decision: "None."
+    confidence: EVIDENCE
+
+failure_paths_summary:
+  - path: "Generation produces no valid assignment."
+    handling: "Named cause, route back to Setup."
+    confidence: EVIDENCE
+  - path: "Generation attempted while locked."
+    handling: "Toast naming what it is waiting for, rather than a silent no-op or an unexplained disabled button."
+    confidence: EVIDENCE
+  - path: "Blocking conflict on edit."
+    handling: "Cannot be saved. The drawer will not close on it."
+    confidence: EVIDENCE
+  - path: "Conflict checker unreachable."
+    handling: "Degrades to check-on-save with an inline notice. Editing is never blocked by the checker being down."
+    confidence: EVIDENCE
+  - path: "Delete blocked by a dependent record."
+    handling: "Blocked, and the dependents are named."
+    confidence: EVIDENCE
+  - path: "Route does not exist, or the role does not have access, or a render throws."
+    handling: "404, 403 and a crash fallback, each rendered outside every shell so the chrome never contradicts the message."
+    confidence: EVIDENCE
+
+edge_cases:
+  - case: "Third draft."
+    handling: "Reachable when the HOD requests changes twice. Persistent banner."
+    confidence: EVIDENCE
+  - case: "HOD also teaches."
+    handling: "The HOD has My Timetable alongside Approvals and reads their own schedule in the same product."
+    confidence: EVIDENCE
+  - case: "A lab needs two people."
+    handling: "One teaching faculty plus a second person, usually a lab coordinator. Roughly 30 percent of faculty also serve as coordinators when their teaching load is lighter."
+    confidence: TESTIMONY
+  - case: "A lab must not straddle lunch."
+    handling: "A lab is always two consecutive periods inside one half-day. Any block crossing 11:00 to 13:00 is blocking."
+    confidence: EVIDENCE
+  - case: "Student view is unfiltered."
+    handling: "A student belongs to a section, and the section's timetable is by definition theirs. Filtering would remove nothing. This is the only role where 'my timetable' and 'the timetable' are the same artifact."
+    confidence: EVIDENCE
+  - case: "Faculty is not qualified to teach the assigned subject."
+    handling: "Warning severity, checked against a stored qualification list rather than derived from existing mappings."
+    confidence: EVIDENCE
+  - case: "Rejection by the HOD."
+    handling: "Documented as rare and deliberately not optimised for. It is designed, not designed around."
+    confidence: TESTIMONY
+
+not_modelled:
+  - item: "Version history and undo after republish."
+    reason: "Deferred. PS-01 covers the state of the current timetable, not a browsable history. This leaves the audit's most repeated complaint only partly answered, which is stated rather than hidden."
+    confidence: EVIDENCE
+  - item: "Notification centre or inbox."
+    reason: "The Approvals nav item is the notification, and the queue is never longer than one."
+    confidence: EVIDENCE
+  - item: "Search across all data."
+    reason: "Never raised in the audit or research. Deferred until it is."
+    confidence: EVIDENCE
+  - item: "Whether any of this is actually usable."
+    reason: "No user has run this flow. Every step above describes intended behaviour, not observed behaviour."
+    confidence: ASSUMPTION

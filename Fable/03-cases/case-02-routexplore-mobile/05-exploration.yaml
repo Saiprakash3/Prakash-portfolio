@@ -1,0 +1,349 @@
+# RouteXplore mobile: design explorations
+#
+# Every rejected option below records why it was considered, why it lost, and
+# what evidence decided it. "It felt better" is not a reason and does not appear.
+#
+# Rows 1 to 8 are drawn from the lo-fi layout exploration in the Figma file
+# (page "01 — Lo-Fi Wireframes"): eight core screens, three structurally
+# different options each, 23 frames. An alternate qualified only if it changed
+# the navigation model, the information hierarchy, or the task flow. Two options
+# reconcilable by moving a component 20pt are the same option.
+#
+# Rows 9 to 12 are explorations that produced no wireframes because the question
+# was not a layout question.
+
+explorations:
+
+  # -------------------------------------------------------------------------
+  - id: exp_01_home_feed
+    screen: "8.7 Home Feed"
+    question: "Is the feed for reading a trip report, or for scanning to find a place?"
+    chosen: "A. Single-column cards"
+    why_chosen: >
+      The caption is a first-person account of somebody's trip, set in Alegreya
+      at body size. It is the only serif body text in the product, and the
+      typographic decision only survives at full width. The comment previews and
+      the inline comment input go with it.
+    options:
+      - label: "B. Two-column grid"
+        considered_because: "Doubles the number of places visible per screen, which suits a discovery surface."
+        rejected_because: >
+          At 173pt per tile the card stops being a unit of reading and becomes a
+          thumbnail. Caption, two comment previews and the inline input do not
+          fit at that width, so the feed becomes browse-only and every act of
+          reading moves to the detail page. That is a different product, not a
+          different layout.
+        evidence: "Measured against the built Feed Card: the caption alone runs to two lines at 358pt and would exceed the tile height at 173pt."
+
+      - label: "C. Map-first with a card tray"
+        considered_because: >
+          Discovery is spatial for a rider planning a weekend, and 'what is
+          within range' is a real question the feed does not answer.
+        rejected_because: >
+          Making the map primary reduces the card to a tray item, which drops
+          contributor attribution and chronology. Attribution is load-bearing
+          here: problem 2.4 is that creator credibility is opaque, and the feed
+          card is where provenance is shown. A map answers where, never who or
+          when.
+        evidence: "01_problem_statement.md §2.4. Map rendering is also not implemented, so this option could not have been validated on device."
+
+  # -------------------------------------------------------------------------
+  - id: exp_02_search_filters
+    screen: "8.12 Search Results, 8.12a Search Filters"
+    question: "Should choosing filters take you away from the results they change?"
+    chosen: "C. Bottom-sheet filters over live results"
+    why_chosen: >
+      The sheet's action reads "Show 12 results". A live count is the feedback
+      loop, and it only means anything while the results it counts are still on
+      screen behind the scrim.
+    options:
+      - label: "A. Full-screen filter page"
+        considered_because: "Gives room for five filter groups without crowding, and is the conventional mobile pattern."
+        rejected_because: >
+          It removes the results entirely while you choose, so filtering becomes
+          a commitment made blind and verified afterwards. The live result count
+          the design already specifies would have nothing to describe.
+        evidence: "The built control is labelled with a count, not 'Apply'. Screen 8.12a."
+
+      - label: "B. Inline chip filters only"
+        considered_because: "No extra surface at all, and the feed already has a chip row so the pattern is established."
+        rejected_because: >
+          Five filter groups expand to roughly three rows of chips at 390pt,
+          consuming about a third of the viewport before any result is shown.
+          The chip row works on the feed because it carries one dimension,
+          category. It does not scale to five.
+        evidence: "Measured in the lo-fi frame: three chip rows at 30pt plus padding against an 844pt viewport."
+
+  # -------------------------------------------------------------------------
+  - id: exp_03_destination_page
+    screen: "8.14 Destination Page"
+    question: "Can access and safety information sit behind a tap?"
+    chosen: "A. Hero, then one continuous scroll"
+    why_chosen: >
+      Product goal 1 is a confident trip decision in under two minutes, and the
+      design's bet is that access, safety and freshness above the fold is what
+      makes that possible.
+    options:
+      - label: "B. Tabbed sections"
+        considered_because: >
+          The page carries eight content blocks and runs long. Tabs shorten it
+          and make the structure legible at a glance.
+        rejected_because: >
+          Tabs satisfy the letter of the goal and break its intent. Readiness
+          would sit on the default tab, and conditions and safety would sit one
+          tap away. The product's claim is that this information is not optional,
+          and a tap is where optional information goes.
+        evidence: "01_problem_statement.md goal 1 and §2.3. The eight blocks are listed in the built screen: routes, conditions, conflicts, stories, comments, facilities."
+
+      - label: "C. Sticky summary with collapsible blocks"
+        considered_because: "Keeps Trip Readiness permanently visible while taming the page length."
+        rejected_because: >
+          It inverts which content is default-visible: readiness is always shown
+          and everything else is closed. Condition updates and conflicting
+          reports are the freshness evidence that makes readiness trustworthy,
+          and collapsing them by default hides the working behind the answer.
+        evidence: "The Conflict Pair component exists specifically so disagreeing reports are both visible. Collapsing it defeats the component."
+
+  # -------------------------------------------------------------------------
+  - id: exp_04_route_detail
+    screen: "8.15 Route Detail"
+    question: "Does someone opening a route need to know where it is, or whether to go?"
+    chosen: "A. Map first, then stats, then waypoints"
+    why_chosen: >
+      A route is only ever reached from a destination page, where Trip Readiness
+      has already answered whether to go. What is still unknown at that point is
+      the shape of the road.
+    options:
+      - label: "B. Readiness first"
+        considered_because: "Puts the go or no-go decision at the top, consistent with the destination page."
+        rejected_because: >
+          It repeats information the user has just read one screen earlier. The
+          navigation graph shows the only inbound edge to Route Detail is from
+          the destination page, so the readiness question is already answered on
+          arrival.
+        evidence: "graph.js: the sole inbound edge is 8.14 -> 8.15 via [Route Card]."
+        caveat: >
+          This reason depends on the current information architecture. If a route
+          ever becomes independently deep-linkable, the argument weakens and this
+          option should be reconsidered.
+
+      - label: "C. Waypoint timeline as the spine"
+        considered_because: "Optimises for riding the route, with map fragments and stats attached to each step."
+        rejected_because: >
+          It optimises for execution at the cost of comparison. At this point in
+          the flow the user is still choosing between routes on one destination,
+          and a timeline gives no way to compare two of them. Turn-by-turn is
+          also explicitly out of v1 scope.
+        evidence: "Backend/API Contract.md lists turn-by-turn navigation as a v2 non-goal."
+
+  # -------------------------------------------------------------------------
+  - id: exp_05_contribution
+    screen: "8.21 to 8.26, Create flow"
+    question: "Should contributing be one commitment or six small ones?"
+    chosen: "B. Stepped wizard, six steps"
+    why_chosen: >
+      The design carries per-step validation states as real screens. Validation
+      that runs per step can stop a bad submission early; validation that runs
+      at the end cannot.
+    options:
+      - label: "A. Single scrolling form"
+        considered_because: "Shows the whole ask at once, so the contributor can judge the effort before starting."
+        rejected_because: >
+          Nothing can be gated until submit. For a contribution requiring six
+          photos and a coordinate, that means discovering a blocking problem
+          after all the work is entered. It also removes the natural place for
+          duplicate detection, which has to run before the effort is spent.
+        evidence: "Built validation screens 8.21b, 8.22a and 8.25a exist per step. Duplicate detection is screen 8.21a, reached from step 1."
+
+      - label: "C. Progressive bottom sheets"
+        considered_because: "Keeps the destination context visible behind each step."
+        rejected_because: >
+          Six stacked sheets on a 844pt viewport leaves too little usable height
+          per step once the keyboard is open. The keyboard already consumes
+          roughly half the screen on this device, which was measured rather than
+          estimated.
+        evidence: "Device capture: evidence/08-build-findings/01-defect-keyboard-covers-save-button.png shows the keyboard occupying from y=1030 of 2400."
+
+  # -------------------------------------------------------------------------
+  - id: exp_06_comments
+    screen: "8.18 Comment Thread View"
+    question: "Are comments part of the destination, or a place of their own?"
+    chosen: "C. A separate screen"
+    why_chosen: >
+      Replies nest and the input is sticky. Both need height that a sheet cannot
+      guarantee and that an inline section cannot bound.
+    options:
+      - label: "A. Inline below the destination content"
+        considered_because: "No extra surface and no navigation step."
+        rejected_because: >
+          The destination page already carries eight content blocks. Appending an
+          unbounded comment list means the page has no end, and the facilities
+          and environment block below it becomes unreachable in practice.
+        evidence: "Built screen 8.14: comments sit above facilities in the scroll order."
+
+      - label: "B. Bottom sheet over the destination"
+        considered_because: "Keeps the destination visible, and matches how the other overlays in the product behave."
+        rejected_because: >
+          A sheet caps usable height, so reply nesting degrades exactly when a
+          thread gets long enough to be worth reading. The one-level indent the
+          design specifies would have to be dropped.
+        evidence: "Built screen 8.18 includes a reply-indent element, which requires horizontal room the sheet does not spare."
+
+  # -------------------------------------------------------------------------
+  - id: exp_07_profile
+    screen: "8.32 My Profile"
+    question: "Where does saved content live?"
+    chosen: "C. Stats header with a segmented control"
+    why_chosen: >
+      Saved needs two levels of segmentation, All saved and Downloaded. The
+      segmented control is the only option with room for the first, let alone the
+      second.
+    note: >
+      This row has two options rather than three, deliberately. A third profile
+      layout would have varied cosmetics rather than structure, and the
+      exploration's own rule disqualifies options that reconcile by moving a
+      component.
+    options:
+      - label: "B. Single chronological feed"
+        considered_because: "Simplest possible profile, and matches how several social products present a user."
+        rejected_because: >
+          It has nowhere to put Saved. Saved is not chronological and not
+          authored by the profile owner, so merging it into an activity feed
+          would misrepresent both. Downloaded, the second level, has nowhere to
+          go at all.
+        evidence: "Built screens 8.33 and 8.34 are two states of one screen, requiring nested segmentation."
+
+  # -------------------------------------------------------------------------
+  - id: exp_08_saved
+    screen: "8.33 Saved, 8.34 Saved Downloaded"
+    question: "Is saved content organised by intent, by place, or not at all?"
+    chosen: "A. Flat list with an All saved and Downloaded segment"
+    why_chosen: >
+      The second segment is Downloaded, which is a device fact rather than a
+      category. At a trailhead with no signal the only question that matters is
+      which of these still works.
+    options:
+      - label: "B. Collection folders"
+        considered_because: "Users save across multiple trips and folders are the conventional way to keep that navigable."
+        rejected_because: >
+          Folders require organising work before saving has paid off, which
+          front-loads effort onto the cheapest action in the product. Collections
+          do exist, as a picker at save time, so the capability is not lost.
+        evidence: "Screen 8.7b Collection Picker exists and is reached from the Feed Card."
+
+      - label: "C. Map-pinned saves"
+        considered_because: "Spatial recall is strong for places, and saved destinations have coordinates."
+        rejected_because: >
+          A map answers where and gives no way to show what is downloaded, which
+          is the one thing the Saved view has to answer offline. It also cannot
+          represent destinations whose coordinates are deliberately withheld.
+        evidence: "Coordinate protection is a product feature. A map view would have to either omit protected destinations or reveal them."
+
+  # -------------------------------------------------------------------------
+  - id: exp_09_tablet_support
+    screen: "Application-wide"
+    question: "What should the layout do above phone widths?"
+    chosen: "No tablet version. supportsTablet is false."
+    why_chosen: >
+      With supportsTablet false, iPadOS runs the app in iPhone compatibility mode
+      at phone dimensions rather than stretching it. That is a better result than
+      any cap produces and costs no design work.
+    revisions: >
+      This decision changed twice before landing, and the history is recorded in
+      the source rather than tidied away. First a breakpoint at 768. Then an
+      unconditional 600pt content cap. Then neither.
+    options:
+      - label: "A breakpoint at 768pt"
+        considered_because: "The conventional tablet breakpoint, and the width at which a phone layout visibly stops working."
+        rejected_because: >
+          Implementing it showed the branch did no work: it left everything
+          between 600 and 768 uncapped and therefore unreadable, in exchange for
+          a conditional requiring two states to design, review and test.
+        evidence: "Project files/24_responsive_layout.md §3."
+
+      - label: "A 600pt content cap, centred, with no breakpoint"
+        considered_because: "Fixes the real problem, which is line length, with one container and no branch."
+        rejected_because: >
+          A cap is itself a tablet layout, decided by default rather than by
+          design. Committing the code to a centred phone column would have made
+          a real tablet design harder to introduce later, because an inherited
+          layout is harder to displace than an absent one.
+        evidence: "Shipped in commit c344bd6 and reverted in bb55010, both on 2026-08-05."
+
+  # -------------------------------------------------------------------------
+  - id: exp_10_error_presentation
+    screen: "Application-wide"
+    question: "How should a screen present a failure it cannot recover from?"
+    chosen: "A full-screen state rendered in place of the content, derived from the error code"
+    why_chosen: >
+      A partial failure gets a banner above content that loaded. A total failure
+      has no content to band a banner across, so the banner sits alone above an
+      empty page saying something went wrong without saying what to do.
+    options:
+      - label: "Error screens as navigation routes"
+        considered_because: "Makes each error addressable and matches how the rest of the app is structured, as routes."
+        rejected_because: >
+          A 404 would become a navigation entry you can press back into. The
+          failing screen also loses its own header and its place in the stack,
+          which strands anyone who arrived by deep link into a deleted
+          destination.
+        evidence: "Deep links resolve to DestinationPage by slug: navigation/linking.ts."
+
+      - label: "Keep the existing banner for every failure"
+        considered_because: "One pattern, already built, already used on twelve screens."
+        rejected_because: >
+          On a screen whose only resource failed, the banner has nothing to sit
+          above and offers no action. Measured in the code: the destination page
+          rendered a skeleton or a banner with no content beneath either.
+        evidence: "Prior implementation of DestinationPageScreen, replaced 2026-08-05."
+
+  # -------------------------------------------------------------------------
+  - id: exp_11_coordinate_protection
+    screen: "8.23 Step 3, 8.14 Destination Page"
+    question: "Who decides that a location should be withheld, and when?"
+    chosen: "The contributor decides, during submission, at the point they describe the location"
+    why_chosen: >
+      Problem 2.6 is that sensitive locations get overexposed with no mechanism
+      for anyone to request protection. Putting the control at submission time
+      means the person who knows the place decides before it is ever published.
+    options:
+      - label: "Moderator-applied protection after publication"
+        considered_because: "Centralises the judgement with people who can apply a consistent policy."
+        rejected_because: >
+          It is too late by construction. The coordinates are public between
+          publication and moderation, and the exposure problem is not undone by
+          later withdrawal. It also gives the contributor no reason to submit a
+          fragile place at all.
+        evidence: "01_problem_statement.md §2.6."
+
+      - label: "Client-side hiding of the coordinates"
+        considered_because: "Simplest to implement, and visually identical to the user."
+        rejected_because: >
+          The coordinates would still be delivered in the API response and
+          readable by anyone inspecting it. A hidden field is not a protected
+          field.
+        evidence: "Backend/API Contract.md §6, coordinate protection, specifies server-side enforcement."
+
+  # -------------------------------------------------------------------------
+  - id: exp_12_navigation_model
+    screen: "Application-wide"
+    question: "Should the destination screens be shared across tabs or duplicated into each?"
+    chosen: "Duplicated into all five tab stacks"
+    why_chosen: >
+      A destination reached from Search must pop back to Search. Duplication
+      costs repetition in the type definitions and buys correct back behaviour in
+      every tab without special-casing.
+    options:
+      - label: "One shared destination stack"
+        considered_because: "The tidier implementation, and avoids repeating five route definitions."
+        rejected_because: >
+          Back would return to whichever tab the stack was last entered from,
+          which is unpredictable from the user's position. Special-cased back
+          behaviour is what makes a back button untrustworthy, and this is a
+          product where people navigate in and out of destinations constantly.
+        evidence: "navigation/types.ts: DestinationScreens is composed into all five stack param lists."
+        known_cost: >
+          This is also why a two-pane tablet layout was deferred. Two-pane does
+          not restyle screens, it changes what a screen is, and each of the five
+          stacks would need a second navigation model. The cost was not visible
+          when the decision was made.

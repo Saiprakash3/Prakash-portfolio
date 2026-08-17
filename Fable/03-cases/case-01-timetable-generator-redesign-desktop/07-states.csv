@@ -1,0 +1,147 @@
+Component,Layer,State,Behaviour,Evidence,Confidence
+Button,Generic,Default,"Filled primary, outline secondary, ghost tertiary, destructive for irreversible actions",Design System/COMPONENTS.md A.1,EVIDENCE
+Button,Generic,Hover,"Surface darkens one step. Label and icon do not move",Design System/COMPONENTS.md A.1,EVIDENCE
+Button,Generic,Focus,"2px focus ring at 3:1 contrast against adjacent background. :focus-visible only, so mouse users do not see it after a click",Design System/ACCESSIBILITY.md 1.5,EVIDENCE
+Button,Generic,Pressed,"Surface darkens a further step. No size change, so the label does not shift under the cursor",Design System/COMPONENTS.md A.1,INFERENCE
+Button,Generic,Disabled,"Reduced contrast, no hover response, not focusable. Used only where the reason is visible nearby, never as the sole explanation",Design System/COMPONENTS.md A.1,EVIDENCE
+Button,Generic,Loading,"Spinner replaces the leading icon, label stays. Width is held so the layout does not jump",Design System/COMPONENTS.md A.1,INFERENCE
+Button,Generic,Success,"Not a button state. Success is reported by a toast, so the confirmation survives the button unmounting",Design System/PATTERNS.md 4.2,EVIDENCE
+Button,Generic,Error,"Not a button state. Errors surface on the field or as a toast",Design System/PATTERNS.md,EVIDENCE
+Button,Generic,Empty,n/a,,EVIDENCE
+Button,Generic,No results,n/a,,EVIDENCE
+Button,Generic,Permission,"Absent rather than disabled. A role that cannot perform an action does not see its button, because the route guard runs above the shell",Frontend/src/App.tsx RequireRole,EVIDENCE
+Button,Generic,Offline,"Actions that write are disabled while the degraded banner is up",evidence/05-state-captures/03-admin-offline-degraded.png,EVIDENCE
+Icon Button,Generic,Default,"Icon only, no label",Design System/COMPONENTS.md A.2,EVIDENCE
+Icon Button,Generic,Hover,"Background surface appears behind the icon, confirming the hit area, which is larger than the glyph",Design System/COMPONENTS.md A.2,EVIDENCE
+Icon Button,Generic,Focus,"Focus ring on the hitbox, not the glyph",Design System/ACCESSIBILITY.md 1.5,EVIDENCE
+Icon Button,Generic,Pressed,"Background darkens",Design System/COMPONENTS.md A.2,INFERENCE
+Icon Button,Generic,Disabled,"Reduced contrast, not focusable",Design System/COMPONENTS.md A.2,EVIDENCE
+Icon Button,Generic,Loading,"Rare. Used on row-level delete while the dependency check runs",Frontend setup tables,INFERENCE
+Icon Button,Generic,Permission,"Absent rather than disabled",Frontend/src/App.tsx,EVIDENCE
+Icon Button,Generic,Offline,"Write actions disabled",evidence/05-state-captures/03-admin-offline-degraded.png,EVIDENCE
+Input,Generic,Default,"Visible label above, field below. Required fields carry an asterisk and the word required, because an asterisk alone is decorative",Design System/ACCESSIBILITY.md 1.10,EVIDENCE
+Input,Generic,Hover,"Border darkens one step to confirm the target",Design System/COMPONENTS.md B.1,EVIDENCE
+Input,Generic,Focus,"Focus ring plus border colour change",Design System/COMPONENTS.md B.1,EVIDENCE
+Input,Generic,Pressed,n/a,"Text fields have no pressed state",EVIDENCE
+Input,Generic,Disabled,"Muted surface, not focusable",Design System/COMPONENTS.md B.1,EVIDENCE
+Input,Generic,Loading,n/a,,EVIDENCE
+Input,Generic,Success,"No dedicated styling. A field that validates simply stops showing an error",Design System/COMPONENTS.md B.1,INFERENCE
+Input,Generic,Error,"Danger border, message below the field and tied to it, so it is announced on focus and tab order runs label then field then error",Design System/ACCESSIBILITY.md 1.10,EVIDENCE
+Input,Generic,Empty,"Placeholder text, which never replaces the label",Design System/COMPONENTS.md B.1,EVIDENCE
+Select,Generic,Default,"Single-select, multi-select, or searchable typeahead",Design System/COMPONENTS.md B.2,EVIDENCE
+Select,Generic,Hover,"Trigger border darkens. Options highlight on hover within the open menu",Design System/COMPONENTS.md B.2,EVIDENCE
+Select,Generic,Focus,"Ring on the trigger. Arrow keys move within the open list, Escape closes the list and not the parent overlay",Design System/ACCESSIBILITY.md 1.4,EVIDENCE
+Select,Generic,Disabled,"Muted, not focusable. Used where a dependency is unmet, with the reason stated adjacent",Design System/COMPONENTS.md B.2,EVIDENCE
+Select,Generic,Loading,"Options list shows a loading row while the source data resolves",Frontend hooks,INFERENCE
+Select,Generic,Error,"Danger border, message below",Design System/COMPONENTS.md B.2,EVIDENCE
+Select,Generic,Empty,"Menu shows an empty message rather than an empty box",Design System/COMPONENTS.md E.2,INFERENCE
+Select,Generic,No results,"Searchable variant shows a no-matches message that keeps the typed query visible",Design System/COMPONENTS.md B.2,INFERENCE
+Select,Generic,Multi-select overflow,"Up to three chips in the trigger, then and N more. Full list on hover or focus",Design System/COMPONENTS.md B.2,EVIDENCE
+Checkbox Radio Switch,Generic,Default,"Unchecked",Design System/COMPONENTS.md B.3,EVIDENCE
+Checkbox Radio Switch,Generic,Hover,"Border darkens, hit area extends past the glyph",Design System/COMPONENTS.md B.3,EVIDENCE
+Checkbox Radio Switch,Generic,Focus,"Ring on the control",Design System/ACCESSIBILITY.md 1.5,EVIDENCE
+Checkbox Radio Switch,Generic,Pressed,"Momentary fill",Design System/COMPONENTS.md B.3,INFERENCE
+Checkbox Radio Switch,Generic,Checked,"Filled with a check or dot. Switch moves the thumb and changes state immediately",Design System/COMPONENTS.md B.3,EVIDENCE
+Checkbox Radio Switch,Generic,Disabled,"Muted, not focusable",Design System/COMPONENTS.md B.3,EVIDENCE
+Table,Generic,Default,"Column headers first in tab order so sorting is reachable before rows",Design System/COMPONENTS.md G.1,EVIDENCE
+Table,Generic,Hover,"Row raises. Edit and delete are always visible and are never revealed by hover",evidence/03-final-screens/03-admin-setup-faculty.png,EVIDENCE
+Table,Generic,Focus,"Row and cell focus visible. Arrow keys navigate large tables, Tab moves past the table",Design System/ACCESSIBILITY.md 1.11,EVIDENCE
+Table,Generic,Sorted,"Sort state announced through aria-sort. Column sorting is a core requirement, not optional",Design System/COMPONENTS.md G.1,EVIDENCE
+Table,Generic,Loading,"Skeleton rows hold the table height so the page does not collapse and reflow on arrival",Design System/COMPONENTS.md C.4,EVIDENCE
+Table,Generic,Empty,"Empty state naming what belongs here and offering the add action, not a blank grid",Design System/COMPONENTS.md E.2,EVIDENCE
+Table,Generic,No results,"Distinct from empty. Filtering to nothing keeps the filter visible and offers to clear it, because empty and filtered-to-empty have different recoveries",Design System/COMPONENTS.md E.2,INFERENCE
+Table,Generic,Error,"Inline error with retry, table chrome preserved",Design System/COMPONENTS.md E.3,INFERENCE
+Table,Generic,Offline,"Rows render from last-loaded data, write actions disabled",evidence/05-state-captures/03-admin-offline-degraded.png,EVIDENCE
+Toast,Generic,Default,"Top-right, non-blocking, does not steal focus",Design System/COMPONENTS.md C.1,EVIDENCE
+Toast,Generic,Hover,"Auto-dismiss timer pauses while hovered",Design System/COMPONENTS.md C.1,INFERENCE
+Toast,Generic,Success,"Sent for HOD review, waiting for approval",Design System/PATTERNS.md 4.2,EVIDENCE
+Toast,Generic,Error,"Names what failed and what to do, never a bare failure",Design System/PATTERNS.md,EVIDENCE
+Toast,Generic,Blocked action,"Cannot generate a new timetable, waiting for HOD's response",Design System/PATTERNS.md 8.1,EVIDENCE
+Toast,Generic,Escape,"Escape does not dismiss. Toasts do not trap the key",Design System/ACCESSIBILITY.md 1.4,INFERENCE
+Tooltip,Generic,Default,"Hidden",Design System/COMPONENTS.md C.2,EVIDENCE
+Tooltip,Generic,Hover,"Appears after a short delay",Design System/COMPONENTS.md C.2,EVIDENCE
+Tooltip,Generic,Focus,"Appears on keyboard focus as well as hover, so the content is not mouse-only",Design System/ACCESSIBILITY.md 1.7,EVIDENCE
+Tooltip,Generic,Escape,"Dismisses",Design System/ACCESSIBILITY.md 1.4,EVIDENCE
+Dialog,Generic,Default,"Focus moves in and is trapped. Focus lands on the first interactive element, not the confirm",Design System/COMPONENTS.md D.1,EVIDENCE
+Dialog,Generic,Escape,"Closes and cancels, no side effect",Design System/ACCESSIBILITY.md 1.4,EVIDENCE
+Dialog,Generic,Loading,"Confirm shows a spinner and the dialog stays open until the call settles",Design System/COMPONENTS.md D.1,INFERENCE
+Dialog,Generic,Error,"Error is shown inside the dialog. The dialog does not close on failure, so the entered content is not lost",Design System/COMPONENTS.md D.1,INFERENCE
+Confirmation Dialog,Generic,Reversible,"Warning triangle, standard confirm",Design System/PATTERNS.md 1.1,EVIDENCE
+Confirmation Dialog,Generic,Destructive,"Destructive confirm styling, focus lands on Cancel",Design System/PATTERNS.md 1.1,EVIDENCE
+Confirmation Dialog,Generic,Irreversible,"Type-to-confirm. Confirm stays disabled until the field matches",evidence/03-final-screens/17-admin-publish-confirmation.png,EVIDENCE
+Drawer,Generic,Default,"Docked to one side. The grid behind stays visible and is out of the tab loop",Design System/COMPONENTS.md D.2,EVIDENCE
+Drawer,Generic,Escape,"Closes, focus returns to the cell that opened it",Design System/ACCESSIBILITY.md 1.4,EVIDENCE
+Drawer,Generic,Loading,"Field values resolve into a held layout",Design System/COMPONENTS.md C.4,INFERENCE
+Empty State,Generic,Default,"Names what belongs here and offers the action that fills it, rather than only reporting absence",Design System/COMPONENTS.md E.2,EVIDENCE
+Error Screen,Generic,404,"Page not found, with a route back to the role's own landing page",evidence/05-state-captures/16-error-404-page-not-found.png,EVIDENCE
+Error Screen,Generic,403,"No access, naming who can fix it. Rendered outside every shell so the chrome cannot contradict the message",evidence/05-state-captures/17-error-403-no-access.png,EVIDENCE
+Error Screen,Generic,500,"Something went wrong, offering reload and a route home. Catches render-time throws that previously produced a blank page",evidence/05-state-captures/18-error-500-something-went-wrong.png,EVIDENCE
+Skeleton Loader,Generic,Loading,"Holds layout dimensions. Reduces to static when prefers-reduced-motion is set",Design System/ACCESSIBILITY.md 1.8,EVIDENCE
+Progress Bar,Generic,Loading,"Still shows progress under prefers-reduced-motion, because progress is information rather than decoration",Design System/ACCESSIBILITY.md 1.8,EVIDENCE
+Status Pill,Domain,No timetable yet,"Neutral. The empty state of the status system, not the absence of one",Design System/DOMAIN_COMPONENTS.md 1,EVIDENCE
+Status Pill,Domain,Draft,"Pencil icon. Editable",Design System/DOMAIN_COMPONENTS.md 1,EVIDENCE
+Status Pill,Domain,Pending HOD Approval,"Clock icon. Timetable is locked",Design System/DOMAIN_COMPONENTS.md 1,EVIDENCE
+Status Pill,Domain,Approved,"Check circle. Still locked, publish now available",Design System/DOMAIN_COMPONENTS.md 1,EVIDENCE
+Status Pill,Domain,Published,"Globe icon plus a published-on timestamp beside it",Design System/DOMAIN_COMPONENTS.md 1,EVIDENCE
+Status Pill,Domain,Hover,"Only when it leads somewhere. Underline is scoped to the label span so the timestamp beside it is excluded",Frontend/src/components/domain/StatusPill.tsx,EVIDENCE
+Status Pill,Domain,Focus,"Focusable only when interactive",Design System/DOMAIN_COMPONENTS.md 3,EVIDENCE
+Status Pill,Domain,Non-interactive,"Renders as plain text rather than a disabled-looking button, because a badge that looks clickable and does nothing was reported as a bug",Design System/DOMAIN_COMPONENTS.md 3,EVIDENCE
+Setup Progress Summary,Domain,Default,"N of 9 complete, fixed at the top of the Setup area rather than in a sidebar badge",Design System/DOMAIN_COMPONENTS.md 2,EVIDENCE
+Setup Progress Summary,Domain,Complete,"All nine complete unlocks generation",evidence/03-final-screens/02-admin-setup-overview.png,EVIDENCE
+Setup Checklist Row,Domain,Empty,"No records yet",Design System/DOMAIN_COMPONENTS.md 3,EVIDENCE
+Setup Checklist Row,Domain,Partial,"Some records, dependencies unmet",Design System/DOMAIN_COMPONENTS.md 3,EVIDENCE
+Setup Checklist Row,Domain,Complete,"Ready",Design System/DOMAIN_COMPONENTS.md 3,EVIDENCE
+Setup Checklist Row,Domain,Blocked,"Inline one-line reason naming the unmet dependency. The row does not navigate",Design System/DOMAIN_COMPONENTS.md 3,EVIDENCE
+Setup Checklist Row,Domain,Hover,"Row highlight on reachable rows only",evidence/03-final-screens/02-admin-setup-overview.png,EVIDENCE
+Setup Checklist Row,Domain,Loading,"Skeleton rows while category counts resolve",Frontend/src/lib/setupCategories.ts,EVIDENCE
+Timetable Grid Edit,Domain,Default,"Day by period matrix. Gaps highlighted",evidence/03-final-screens/10-admin-timetable-draft-review-and-edit.png,EVIDENCE
+Timetable Grid Edit,Domain,Locked,"Read-only once status is Pending or Approved. Editing and generation both disabled from the moment of submission",Project files/USER_FLOWS.md F-02 step 7,EVIDENCE
+Timetable Grid Edit,Domain,Loading,"Skeleton grid preserving row and column count",evidence/05-state-captures/02-admin-initial-load-skeleton.png,EVIDENCE
+Timetable Grid Edit,Domain,Generating,"Progress indication only. Per-stage detail was deferred",evidence/05-state-captures/04-admin-timetable-generating.png,EVIDENCE
+Timetable Grid Edit,Domain,Error,"Generation failed, naming the likely cause and routing back to Setup",evidence/05-state-captures/05-admin-generation-failed.png,EVIDENCE
+Timetable Grid Edit,Domain,Empty,"No timetable yet, with Generate as the only prominent action",evidence/03-final-screens/08-admin-timetable-no-timetable-yet.png,EVIDENCE
+Timetable Grid Edit,Domain,Narrow viewport,"Keeps column widths and scrolls horizontally with the day column pinned. Does not compress",Design System/DOMAIN_COMPONENTS.md 5,EVIDENCE
+Timetable Cell Edit,Domain,Filled,"Subject on line one, role-appropriate detail on line two",Design System/DOMAIN_COMPONENTS.md 8,EVIDENCE
+Timetable Cell Edit,Domain,Free,"Explicit free marker rather than a blank cell, so unplaced and unfilled are distinguishable",Design System/DOMAIN_COMPONENTS.md 8,EVIDENCE
+Timetable Cell Edit,Domain,Hover,"Hover surface, since a filled cell would otherwise read as static text",Design System/DOMAIN_COMPONENTS.md 8,EVIDENCE
+Timetable Cell Edit,Domain,Focus,"Keyboard focusable, opens the drawer on Enter",Design System/ACCESSIBILITY.md 1.4,EVIDENCE
+Timetable Cell Edit,Domain,Conflicted,"Carries a conflict badge overlay at the top-right corner. Position is part of the information",Design System/DOMAIN_COMPONENTS.md 9,EVIDENCE
+Timetable Cell Edit,Domain,Lunch column,"Non-selectable. Never offered in any slot picker",Design System/DOMAIN_COMPONENTS.md 5.1,EVIDENCE
+Conflict Badge,Domain,Blocking,"Strongest visual moment in the system. Cannot be saved as-is, the field stays open, no accept option",Design System/INTERACTION_DECISIONS.md 1.3,EVIDENCE
+Conflict Badge,Domain,Warning,"Accept and it saves, marked conflicted for later review",Design System/INTERACTION_DECISIONS.md 1.3,EVIDENCE
+Conflict Badge,Domain,Informational,"Shown, never gated. No accept or reject attached",Design System/INTERACTION_DECISIONS.md 1.3,EVIDENCE
+Conflict Badge,Domain,Hover,"Tooltip with the full message. Severity is already carried by icon and colour, so hover adds detail rather than meaning",Design System/DOMAIN_COMPONENTS.md 9,EVIDENCE
+Conflict Badge,Domain,Focus,"Message reachable on keyboard focus, not hover only",Design System/ACCESSIBILITY.md 1.7,EVIDENCE
+Conflict Badge,Domain,Announcement,"Appearance announced through a live region, so it does not require focus movement to be noticed",Design System/ACCESSIBILITY.md 1.7,EVIDENCE
+Cell Edit Drawer,Domain,Default,"Current subject, faculty, room, section and slot, all changeable",evidence/03-final-screens/11-admin-cell-edit-drawer-open.png,EVIDENCE
+Cell Edit Drawer,Domain,Checking,"Checks run as the admin types. There is no separate check-conflicts action",Project files/USER_FLOWS.md F-03 step 3,EVIDENCE
+Cell Edit Drawer,Domain,Valid,"Tick plus a one-line summary of what the cell now holds",Project files/USER_FLOWS.md F-03 step 3,EVIDENCE
+Cell Edit Drawer,Domain,Blocking,"Save unavailable. Drawer will not close on an impossible state",Design System/INTERACTION_DECISIONS.md 1.3,EVIDENCE
+Cell Edit Drawer,Domain,Checker offline,"Inline notice that live checking is unavailable and the edit will be checked on save. Not blocking",Project files/USER_FLOWS.md F-03 errors,EVIDENCE
+Cell Edit Drawer,Domain,Rejected by server,"Reason surfaced and the change reverts",Project files/USER_FLOWS.md F-03 backend requirements,EVIDENCE
+Post-Generation Summary,Domain,Default,"Sessions placed, gaps needing attention, placements adjusted by the repair pass",evidence/03-final-screens/09-admin-timetable-draft-post-generation.png,EVIDENCE
+Post-Generation Summary,Domain,Updating,"Recalculates as edits accumulate, without a save",Project files/USER_FLOWS.md F-03 step 5,EVIDENCE
+Post-Generation Summary,Domain,Announcement,"Live region, so a change is announced without moving focus",Design System/ACCESSIBILITY.md 1.7,EVIDENCE
+Bulk Import Stepper,Domain,Step 1 Template,"Download a template before uploading anything",evidence/03-final-screens/07-admin-bulk-import-step3-validate.png,EVIDENCE
+Bulk Import Stepper,Domain,Step 3 Validate,"Row-level failures shown before any commit",evidence/03-final-screens/07-admin-bulk-import-step3-validate.png,EVIDENCE
+Bulk Import Stepper,Domain,Error,"Fix the file and re-upload, or accept the valid subset",Project files/USER_FLOWS.md F-01,EVIDENCE
+Review Note,Domain,Approved,"Approved and ready to publish, with approver and timestamp. Built at the 700 stop because 500 on 100 measures 2.05 to 1, under the 3 to 1 floor",Project files/Claude design review V1.md,EVIDENCE
+Review Note,Domain,Changes Requested,"Carries the HOD's exact reason text verbatim",Design System/DOMAIN_COMPONENTS.md 14,EVIDENCE
+Review Note,Domain,Final Draft Warning,"Third draft. Persistent banner rather than a toast, because the condition lasts as long as the draft",evidence/05-state-captures/07-admin-draft-3rd-final-warning.png,EVIDENCE
+Review Note,Domain,Dismiss,"Not dismissible. The information is decision-critical for the life of the draft",Design System/DOMAIN_COMPONENTS.md 14,EVIDENCE
+HOD Approvals List,Domain,Pending,"One item. The model is one active timetable at a time",evidence/03-final-screens/19-hod-approvals-list.png,EVIDENCE
+HOD Approvals List,Domain,Empty,"The Approvals destination hides itself from navigation once the queue drains",evidence/05-state-captures/14-hod-approvals-list-empty.png,EVIDENCE
+Draft History,Domain,Empty,"States that no drafts exist and what will create one, rather than disappearing",evidence/05-state-captures/08-admin-draft-history-empty.png,EVIDENCE
+Remove Record,Domain,Confirm,"Destructive confirmation",evidence/05-state-captures/09-admin-remove-record-confirmation.png,EVIDENCE
+Remove Record,Domain,Blocked,"Deletion refused and the dependent records named, rather than refusing without saying why",evidence/05-state-captures/10-admin-remove-blocked-record-in-use.png,EVIDENCE
+Login,Shell,Default,"One shared form for all five roles with an explicit role field",evidence/03-final-screens/01-login-shared-all-roles.png,EVIDENCE
+Login,Shell,Error credentials,"Inline error that does not disclose which of identifier or password was wrong",evidence/05-state-captures/01-login-error-invalid-credentials.png,EVIDENCE
+Login,Shell,Error network,"Distinct from a credentials error, so a server that is down does not read as a rejected login. Split during implementation after the generic message proved misleading",Frontend/src/services/api/client.ts,EVIDENCE
+Login,Shell,Role mismatch,"Rejected before routing. The role field is a convenience, and the backend validates against the stored role",Project files/INFORMATION_ARCHITECTURE.md,EVIDENCE
+Admin Shell,Shell,Offline,"Degraded banner, reads from last-loaded data, writes disabled",evidence/05-state-captures/03-admin-offline-degraded.png,EVIDENCE
+Admin Shell,Shell,Initial load,"Skeleton across sidebar and content",evidence/05-state-captures/02-admin-initial-load-skeleton.png,EVIDENCE
+Read-Only Shell,Shell,Default,"Published data filtered per role, with a published-as-of timestamp. No edit affordances exist at all",evidence/03-final-screens/22-readonly-faculty-my-timetable-1280.png,EVIDENCE
+Read-Only Shell,Shell,Empty,"No assignments, stated explicitly so it cannot be mistaken for a loading failure",evidence/05-state-captures/15-readonly-no-assignments.png,EVIDENCE
+All components,Cross-cutting,Reduced motion,"Durations collapse to zero and transitions become instant state changes",Design System/ACCESSIBILITY.md 1.8,EVIDENCE
+All components,Cross-cutting,200 percent zoom,"Usable without horizontal scrolling, except the admin timetable grid which is expected to scroll",Design System/ACCESSIBILITY.md 1.9,EVIDENCE
+All components,Cross-cutting,Colour alone,"Never the sole carrier of meaning. Severity uses icon and text alongside colour",Design System/ACCESSIBILITY.md 1.3,EVIDENCE

@@ -1,0 +1,57 @@
+{
+  "case_number": 1,
+  "title": "Automated timetable generator: redesigning an internal scheduling tool around state, safety, and setup",
+  "slug": "timetable-generator-redesign",
+  "date": "2026-08-05",
+  "status": "Design complete. Implementation working end to end against a live database. Not yet validated with users.",
+  "platform": "Web. Desktop primary: 1440 for the Admin shell, 1024 for the HOD shell. Read-only roles are 375 primary with a 1280 desktop view.",
+  "type": "Interaction design and product design. End-to-end redesign of an existing internal tool, taken from UX audit through research, IA, flows, interaction decisions, design system, Figma prototype, and a working React and FastAPI implementation.",
+  "timeline": "2026-07-12 to 2026-08-05. Scoped in the brief as 4 hours per week across 4 weeks; actual elapsed time was longer and is not tracked to the hour.",
+  "role": "Sole contributor. UX audit, research synthesis, problem framing, information architecture, user flows, interaction decisions, design system, Figma component library and prototype, and the frontend and backend implementation. A backend developer was planned to join after the frontend was complete and had not joined as of this date. AI was used throughout and is logged in 11-ai-log.md.",
+  "team_size": 1,
+  "tags": [
+    "interaction design",
+    "design systems",
+    "approval workflow",
+    "conflict detection",
+    "state visibility",
+    "complex data entry",
+    "internal tools",
+    "education",
+    "accessibility",
+    "react",
+    "figma"
+  ],
+  "hero_image": "evidence/03-final-screens/10-admin-timetable-draft-review-and-edit.png",
+  "summary_line": "An existing timetable tool let an admin edit a schedule with no conflict detection of any kind, and gave nobody a way to tell whether what they were looking at was live. The redesign adds a visible status the whole system agrees on, a three-tier conflict model that decides whether an edit can even be saved, and a setup view that shows what is still missing.",
+
+  "source_documents": {
+    "audit": "Project files/Existing website UX Audit.md",
+    "research": "Project files/INSIGHTS.md, Project files/RESEARCH_SYNTHESIS.md",
+    "problem_framing": "Project files/PROBLEM_STATEMENTS.md",
+    "architecture": "Project files/INFORMATION_ARCHITECTURE.md",
+    "flows": "Project files/USER_FLOWS.md",
+    "interaction_decisions": "Design System/INTERACTION_DECISIONS.md",
+    "design_system": "Design System/FOUNDATIONS.md, COMPONENTS.md, DOMAIN_COMPONENTS.md, PATTERNS.md, ACCESSIBILITY.md, DESIGN_PRINCIPLES.md",
+    "design_review": "Project files/Claude design review V1.md",
+    "prototype_review": "Project files/PROTOTYPE_REVIEW_BRIEF.md"
+  },
+  "prototype": {
+    "figma_file": "https://www.figma.com/design/e1mriObARklCYTkiV5vaVa/Automated-timetable-generator?node-id=0-1",
+    "prototype_page": "Prototype — All Screens",
+    "scale": "59 screens on the prototype page. The prototype review brief records 52 screens, 343 links, 20 flow starting points and 0 dead ends as of 2026-07-17; screens were added after that count."
+  },
+  "process_board": {
+    "figjam_file": "https://www.figma.com/board/Rv8z0ccrdAhUUT3UyCNzFY/Automated-timetable-generator?node-id=0-1",
+    "contents": "Service blueprint, decision map, conflict model, and IA with role access. Built after the fact from the project's own documents.",
+    "decision_colour_coding": "Green is Prakash's decision, blue is an AI recommendation reviewed and confirmed, yellow is a build-level choice AI made without explicit review, red is still open.",
+    "exports": "evidence/06-process-board"
+  },
+  "implementation": {
+    "frontend": "React 19.2, Vite 8, TypeScript 6, Tailwind CSS 4, React Router 7, shadcn/ui, sonner",
+    "backend": "FastAPI (Python), SQLAlchemy, Alembic, Neon Postgres",
+    "deviation_note": "PROJECT_BRIEF.md locks the stack as React, Node.js and SQL, and says it is not to be revisited without critical reason. The frontend and database match. The backend does not: it is FastAPI in Python, with an older Node mock-backend still present in the repository. No decision record explains the change. Recorded here as an unexplained deviation rather than presented as the plan.",
+    "automated_tests": "Backend/fastapi-backend/tests. Unit (conflict detection, security), integration (auth flow, setup flow), regression (admin timetable workflow)."
+  },
+  "confidence_note": "Research for this project had no access to real Faculty, Students, Admin, HOD or Lab Coordinators. Findings are tagged throughout as EVIDENCE, TESTIMONY, INFERENCE or ASSUMPTION. The audit findings Prakash confirmed directly are the only Category A user evidence in the case."
+}

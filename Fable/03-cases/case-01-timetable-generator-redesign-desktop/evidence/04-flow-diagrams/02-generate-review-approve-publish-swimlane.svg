@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6B7280"/>
+    </marker>
+    <marker id="aRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#B42318"/>
+    </marker>
+    <marker id="aAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/>
+    </marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803D"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="820" fill="#FFFFFF"/>
+
+  <text x="40" y="44" font-size="17" font-weight="600" fill="#1F2328">F-02 to F-05: generate, review, approve, publish</text>
+  <text x="40" y="68" font-size="12" fill="#6B7280">Two people, one object. The seam between Admin and HOD is a status change, not a message: there is no email anywhere in this flow.</text>
+
+  <!-- lanes -->
+  <g>
+    <rect x="40" y="100" width="1360" height="140" fill="#FAFBFC" stroke="#E5E7EB"/>
+    <rect x="40" y="240" width="1360" height="140" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="40" y="380" width="1360" height="140" fill="#FAFBFC" stroke="#E5E7EB"/>
+    <text x="56" y="122" font-size="11" font-weight="600" fill="#6B7280" letter-spacing="0.6">ADMIN</text>
+    <text x="56" y="262" font-size="11" font-weight="600" fill="#6B7280" letter-spacing="0.6">SYSTEM</text>
+    <text x="56" y="402" font-size="11" font-weight="600" fill="#6B7280" letter-spacing="0.6">HOD</text>
+  </g>
+
+  <!-- Admin steps -->
+  <g>
+    <rect x="70" y="140" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="152" y="166" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Generate</text>
+    <text x="152" y="184" font-size="10.5" fill="#6B7280" text-anchor="middle">only when Setup is</text>
+    <text x="152" y="197" font-size="10.5" fill="#6B7280" text-anchor="middle">9 of 9 complete</text>
+
+    <rect x="655" y="140" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="737" y="166" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Review and edit</text>
+    <text x="737" y="184" font-size="10.5" fill="#6B7280" text-anchor="middle">gaps highlighted;</text>
+    <text x="737" y="197" font-size="10.5" fill="#6B7280" text-anchor="middle">cell edit is F-03</text>
+
+    <rect x="850" y="140" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="932" y="166" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Send for approval</text>
+    <text x="932" y="184" font-size="10.5" fill="#6B7280" text-anchor="middle">optional note to HOD;</text>
+    <text x="932" y="197" font-size="10.5" fill="#6B7280" text-anchor="middle">confirm is the trigger</text>
+  </g>
+
+  <!-- System steps -->
+  <g>
+    <rect x="265" y="280" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="347" y="306" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Run algorithm</text>
+    <text x="347" y="324" font-size="10.5" fill="#6B7280" text-anchor="middle">electives, labs, regular</text>
+    <text x="347" y="337" font-size="10.5" fill="#6B7280" text-anchor="middle">then repair pass</text>
+
+    <rect x="460" y="280" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="542" y="302" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Draft + summary</text>
+    <text x="542" y="320" font-size="10.5" fill="#6B7280" text-anchor="middle">N of M placed, K gaps,</text>
+    <text x="542" y="333" font-size="10.5" fill="#6B7280" text-anchor="middle">J adjusted by repair</text>
+
+    <rect x="1045" y="280" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="1127" y="302" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Lock and set</text>
+    <text x="1127" y="318" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Pending</text>
+    <text x="1127" y="336" font-size="10.5" fill="#6B7280" text-anchor="middle">one atomic call</text>
+  </g>
+
+  <!-- HOD step -->
+  <g>
+    <rect x="1240" y="420" width="150" height="66" rx="6" fill="#FFFFFF" stroke="#C9CDD4"/>
+    <text x="1315" y="442" font-size="12.5" font-weight="600" fill="#1F2328" text-anchor="middle">Review read-only</text>
+    <text x="1315" y="460" font-size="10.5" fill="#6B7280" text-anchor="middle">Approvals appears in</text>
+    <text x="1315" y="473" font-size="10.5" fill="#6B7280" text-anchor="middle">nav only when non-empty</text>
+  </g>
+
+  <!-- flow arrows -->
+  <g stroke="#6B7280" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M 235 180 L 250 180 L 250 313 L 259 313"/>
+    <path d="M 430 313 L 454 313"/>
+    <path d="M 625 313 L 640 313 L 640 173 L 649 173"/>
+    <path d="M 820 173 L 844 173"/>
+    <path d="M 1015 173 L 1030 173 L 1030 313 L 1039 313"/>
+    <path d="M 1210 313 L 1225 313 L 1225 453 L 1234 453"/>
+  </g>
+
+  <!-- failure: generation produces nothing valid -->
+  <path d="M 347 346 L 347 574" stroke="#B42318" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#aRed)"/>
+  <rect x="182" y="580" width="330" height="58" rx="6" fill="#FEF3F2" stroke="#FDA29B"/>
+  <text x="200" y="603" font-size="11.5" font-weight="600" fill="#B42318">Generation fails: no valid assignment</text>
+  <text x="200" y="621" font-size="10.5" fill="#912018">Names the likely cause, routes back to Setup to loosen it.</text>
+
+  <!-- blocked generation attempt, tied to the Generate action -->
+  <path d="M 100 206 L 100 690" stroke="#B45309" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#aAmber)"/>
+  <rect x="70" y="696" width="380" height="58" rx="6" fill="#FFFAEB" stroke="#FEC84B"/>
+  <text x="88" y="719" font-size="11.5" font-weight="600" fill="#B45309">Generate attempted while Pending or Approved</text>
+  <text x="88" y="737" font-size="10.5" fill="#93370D">Blocked, with a toast that names what it is waiting for.</text>
+
+  <!-- HOD outcomes -->
+  <path d="M 1300 486 L 1300 612 L 1180 612" stroke="#15803D" stroke-width="1.4" fill="none" marker-end="url(#aGreen)"/>
+  <rect x="878" y="586" width="298" height="52" rx="6" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="896" y="608" font-size="11.5" font-weight="600" fill="#15803D">Approve, the expected case</text>
+  <text x="896" y="625" font-size="10.5" fill="#166534">Status Approved. Admin publishes; type to confirm.</text>
+
+  <path d="M 1332 486 L 1332 722 L 1180 722" stroke="#B45309" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#aAmber)"/>
+  <rect x="820" y="696" width="356" height="52" rx="6" fill="#FFFAEB" stroke="#FEC84B"/>
+  <text x="838" y="718" font-size="11.5" font-weight="600" fill="#B45309">Request changes, rare but designed for</text>
+  <text x="838" y="735" font-size="10.5" fill="#93370D">Reason is required, and reaches Admin's returned draft verbatim.</text>
+
+  <text x="40" y="794" font-size="10.5" fill="#9CA3AF">Confidence: EVIDENCE for every step and transition (USER_FLOWS.md F-02 to F-05, PATTERNS.md sec. 8). No step here is inferred.</text>
+</svg>
